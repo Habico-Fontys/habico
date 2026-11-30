@@ -215,7 +215,6 @@ function AuthPage({ registratie }: { registratie: boolean }) {
             ))}
           </div>
         </div>
-        <div className="habico-samen"><span>Een fijn huis doe je samen</span><div><span>Taken</span><span>Boodschappen</span><span>Agenda</span></div></div>
       </aside>
       <section className="habico-formulierpaneel" aria-labelledby="habico-login-titel">
         <div className="habico-mobile-logo"><Logo /></div>

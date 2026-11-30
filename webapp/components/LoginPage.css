@@ -6,7 +6,7 @@ body:has(.habico-login) {
   overscroll-behavior: none;
 }
 .habico-login {
-  font-family: var(--font-poppins);
+  font-family: var(--font-poppins-custom), sans-serif;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -121,15 +121,18 @@ body:has(.habico-login) {
   flex-shrink: 0;
 }
 .habico-intro h2 {
-  font-size: clamp(28px, 2.25vw, 36px);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.055em;
   margin: 0 0 16px;
 }
+.habico-intro h2,
+.habico-formulierkop h1 {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--text-3xl--line-height);
+  letter-spacing: var(--tracking-tight);
+}
 .habico-intro > p {
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: var(--text-sm);
+  line-height: calc(var(--spacing) * 6);
   color: color-mix(in srgb, var(--color-white) 78.82%, transparent);
   margin: 0;
 }
@@ -172,15 +175,14 @@ body:has(.habico-login) {
 }
 .habico-feature h3 {
   margin: 20px 0 10px;
-  font-weight: 400;
-  font-size: 19px;
-  line-height: 1.35;
-  letter-spacing: -0.035em;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
 }
 .habico-feature > p {
   margin: 0 0 24px;
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
   color: color-mix(in srgb, var(--color-white) 87.84%, transparent);
 }
 .habico-kaartvoet {
@@ -258,16 +260,12 @@ body:has(.habico-login) {
   margin-bottom: 32px;
 }
 .habico-formulierkop h1 {
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1.25;
   margin: 0 0 8px;
 }
 .habico-formulierkop p {
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: var(--color-auth-description);
-  line-height: 1.6;
+  line-height: calc(var(--spacing) * 6);
   margin: 0;
 }
 .habico-mobile-logo {
@@ -287,9 +285,9 @@ body:has(.habico-login) {
   display: block;
   margin: 0 0 5px;
   color: var(--color-dashboard-ink);
-  font-size: 10px;
-  line-height: 1.5;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-medium);
 }
 .habico-login-velden
   input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(
@@ -306,8 +304,8 @@ body:has(.habico-login) {
   background: transparent;
   color: var(--color-dashboard-ink);
   font-family: inherit;
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
   font-weight: 400;
   box-shadow: none;
   outline: none;
@@ -335,9 +333,9 @@ body:has(.habico-login) {
   background: var(--color-tangy-blue);
   color: var(--color-white);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-sm--line-height);
   cursor: pointer;
   box-shadow: none;
   transition: background 160ms ease;
@@ -355,20 +353,19 @@ body:has(.habico-login) {
 }
 .habico-login-velden a {
   color: var(--color-tangy-blue);
-  font-size: 11px;
-  font-weight: 400;
+  font-weight: var(--font-weight-semibold);
 }
+.habico-login-velden a,
 .habico-login-velden p {
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
 }
 .habico-wisselen {
   margin: 18px 0 0;
   text-align: center;
   color: var(--color-auth-switch-copy);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.6;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
 }
 .habico-wisselen a,
 .habico-registratie-klaar a {
@@ -404,14 +401,14 @@ body:has(.habico-login) {
   background: transparent;
   color: var(--color-tangy-blue);
   font-family: inherit;
-  font-size: 10px;
-  font-weight: 400;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-xs--line-height);
   cursor: pointer;
 }
 .habico-login-velden .habico-form-hulp {
   margin: -8px 0 0;
   color: var(--color-auth-help);
-  font-size: 10px;
 }
 .habico-form-fout {
   padding: 10px;
@@ -431,8 +428,6 @@ body:has(.habico-login) {
   gap: 20px;
 }
 .habico-login-velden label {
-  font-size: 13px;
-  font-weight: 400;
   color: var(--color-auth-field-label);
 }
 .habico-login-velden
@@ -441,7 +436,6 @@ body:has(.habico-login) {
   ) {
   height: 42px;
   min-height: 42px;
-  font-size: 13px;
   border-color: var(--color-auth-field-border);
   border-radius: 7px;
   color: var(--color-auth-ink);
@@ -456,15 +450,9 @@ body:has(.habico-login) {
 }
 .habico-login-velden :is(button[type="submit"], input[type="submit"]) {
   min-height: 42px;
-  font-size: 14px;
   border-radius: 7px;
 }
-.habico-login-velden a,
-.habico-login-velden p {
-  font-size: 13px;
-}
 .habico-wisselen {
-  font-size: 13px;
   margin-top: 28px;
 }
 .habico-wisselen a {
@@ -512,6 +500,13 @@ body:has(.habico-login) {
   }
   100% {
     transform: translate(-65%, -55%) rotate(26deg) scale(1.08);
+  }
+}
+@media (min-width: 40rem) {
+  .habico-intro h2,
+  .habico-formulierkop h1 {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
   }
 }
 @media (min-width: 1600px) {
