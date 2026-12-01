@@ -33,13 +33,6 @@ docker compose down -v  # also deletes the data volume
 docker compose up -d
 ```
 
-To load a new backup, convert the pg_dump file (custom format) to plain SQL, replace `db/seed.sql` with it and delete the volume as above:
-
-```bash
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work postgres:18-alpine \
-  pg_restore --no-owner --no-privileges -f db/seed.sql backup.sql
-```
-
 These database endpoints are intentionally limited to localhost in development. They are read-only because the current demo login does not authenticate users on the server. The local database will not be available to a separately deployed website.
 
 ## Starten
