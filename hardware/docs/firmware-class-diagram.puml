@@ -95,7 +95,7 @@ package "fill level" {
     + distances: DistanceMatrix
   }
 
-  class Vl53l7cx <<test-tof-sensor>> {
+  class Vl53l7cx <<test-tof-vl53l7cx>> {
     - dev: VL53L7CX_Configuration
     + new(bus: &mut I2c<Blocking>, address: u8): Vl53l7cx
     + is_alive(): Result<bool, u8>

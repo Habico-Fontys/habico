@@ -1412,7 +1412,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "test-tof-sensor"
+name = "test-tof-vl53l7cx"
 version = "0.1.0"
 dependencies = [
  "bindgen",

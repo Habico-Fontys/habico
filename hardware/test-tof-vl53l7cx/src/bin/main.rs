@@ -13,7 +13,7 @@ use esp_hal::i2c::master::{Config as I2cConfig, I2c};
 use esp_hal::main;
 use esp_hal::time::{Duration, Instant, Rate};
 use panic_rtt_target as _;
-use test_tof_sensor::vl53l7cx::{DEFAULT_ADDRESS, Vl53l7cx};
+use test_tof_vl53l7cx::vl53l7cx::{DEFAULT_ADDRESS, Vl53l7cx};
 
 extern crate alloc;
 

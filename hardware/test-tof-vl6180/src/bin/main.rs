@@ -13,7 +13,7 @@ use esp_hal::i2c::master::{Config as I2cConfig, I2c};
 use esp_hal::main;
 use esp_hal::time::{Duration, Instant, Rate};
 use panic_rtt_target as _;
-use test_vl6180::vl6180x::{DEFAULT_ADDRESS, Vl6180x};
+use test_tof_vl6180::vl6180x::{DEFAULT_ADDRESS, Vl6180x};
 
 extern crate alloc;
 
