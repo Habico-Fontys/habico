@@ -1,0 +1,69 @@
+[package]
+edition      = "2024"
+name         = "firmware"
+rust-version = "1.91"
+version      = "0.1.0"
+
+[[bin]]
+name = "firmware"
+path = "./src/bin/main.rs"
+test = false
+
+[lib]
+test = false
+
+[dependencies]
+esp-hal = { version = "~1.1.0", features = ["defmt", "esp32c6", "unstable"] }
+esp-rtos = { version = "0.3.0", features = [
+  "defmt",
+  "embassy",
+  "esp-alloc",
+  "esp-radio",
+  "esp32c6",
+] }
+esp-radio = { version = "0.18.0", features = [
+  "defmt",
+  "esp-alloc",
+  "esp32c6",
+  "unstable",
+  "wifi",
+] }
+esp-alloc              = { version = "0.10.0", features = ["defmt"] }
+esp-bootloader-esp-idf = { version = "0.5.0", features = ["defmt", "esp32c6"] }
+
+defmt            = "1.0.1"
+panic-rtt-target = { version = "0.2.0", features = ["defmt"] }
+rtt-target       = { version = "0.6.2", features = ["defmt"] }
+
+embassy-executor = { version = "0.10.0", features = ["defmt"] }
+embassy-futures  = "0.1.2"
+embassy-net = { version = "0.9.1", features = [
+  "defmt",
+  "dhcpv4",
+  "dns",
+  "medium-ethernet",
+  "tcp",
+] }
+embassy-sync = { version = "0.8.0", features = ["defmt"] }
+embassy-time = { version = "0.5.1", features = ["defmt"] }
+static_cell  = "2.1.1"
+
+heapless        = { version = "0.9.1", features = ["defmt", "serde"] }
+reqwless        = { version = "0.14.0", default-features = false, features = ["defmt", "embedded-tls"] }
+# embedded-tls 0.18 uses der types that der 0.8 moved behind the `heapless` feature.
+der             = { version = "0.8.3", default-features = false, features = ["heapless"] }
+serde           = { version = "1.0.228", default-features = false, features = ["derive"] }
+serde-json-core = "0.6.0"
+
+test-load-cell    = { path = "../test-load-cell" }
+test-tof-vl53l7cx = { path = "../test-tof-vl53l7cx" }
+
+[profile.dev]
+# The default debug profile is too slow and too big for resource-constrained devices.
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug         = 2
+lto           = 'fat'
+opt-level     = 's'

@@ -70,6 +70,10 @@ impl<'d> Hx711<'d> {
         Ok((sum / samples as i64) as i32)
     }
 
+    pub fn is_ready(&self) -> bool {
+        self.dt.is_low()
+    }
+
     fn wait_ready(&self) -> Result<(), Timeout> {
         let start = Instant::now();
         while self.dt.is_high() {
