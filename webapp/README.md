@@ -14,8 +14,8 @@ Habico student-housing dashboard prototype. Some dashboard sections still use du
 
 The development API can read the existing property, resident, task, bin measurement, and energy tables from a PostgreSQL server running on this PC. It does not write to the database. The current dashboard screens have not yet been switched to consume this API. Activities and groceries still use prototype data because the current database schema has no matching tables.
 
-1. Make sure the PostgreSQL server is running. pgAdmin is the management client; the app connects to the PostgreSQL server itself.
-2. Copy `.env.example` to `.env.local` and set `DATABASE_URL` to your local database connection. Keep `.env.local` private and do not commit it.
+1. Make sure the PostgreSQL server is running. Either start the Docker database with `docker compose up -d` (from `webapp/`), or use your own local server. pgAdmin is the management client; the app connects to the PostgreSQL server itself.
+2. Copy `.env.example` to `.env.local`. Its `DATABASE_URL` matches the Docker database; change it when you use your own server. Keep `.env.local` private and do not commit it.
 3. Set `HABICO_PROPERTY_ID` to the property to show. In pgAdmin's Query Tool, you can find IDs with:
 
    ```sql
@@ -23,6 +23,15 @@ The development API can read the existing property, resident, task, bin measurem
    ```
 
 4. Start the app with `npm run dev`, then open `http://localhost:3000/api/db/health` to check the connection and `http://localhost:3000/api/db/overview` to inspect the mapped data.
+
+### Docker database and seed
+
+On its first start, the Docker database loads `db/seed.sql` (schema and data). After that the seed never runs again and there are no migrations: the data lives in the `postgres-data` volume. To start over from the seed, delete the volume:
+
+```bash
+docker compose down -v  # also deletes the data volume
+docker compose up -d
+```
 
 These database endpoints are intentionally limited to localhost in development. They are read-only because the current demo login does not authenticate users on the server. The local database will not be available to a separately deployed website.
 
