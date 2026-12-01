@@ -36,3 +36,4 @@ production/
 # OS / editor junk
 .DS_Store
 *~
+.history
