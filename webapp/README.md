@@ -29,7 +29,7 @@ The development API can read the existing property, resident, task, bin measurem
 On its first start, the Docker database loads `db/seed.sql` (schema and data). After that the seed never runs again and there are no migrations: the data lives in the `postgres-data` volume. To start over from the seed, delete the volume:
 
 ```bash
-docker compose down -v  # verwijdert ook het volume met de data
+docker compose down -v  # also deletes the data volume
 docker compose up -d
 ```
 
