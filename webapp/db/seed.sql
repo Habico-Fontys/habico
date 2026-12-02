@@ -18,6 +18,24 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
+--
+-- Name: generate_access_code(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.generate_access_code() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    IF NEW.access_code IS NULL OR NEW.access_code = '' THEN
+        NEW.access_code :=
+            'SH-' || UPPER(SUBSTRING(MD5(RANDOM()::TEXT), 1, 8));
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -102,7 +120,8 @@ CREATE TABLE public.propertie (
     rooms_available integer,
     square_meters numeric,
     rental_price numeric,
-    adress character varying
+    adress character varying,
+    access_code character varying(20)
 );
 
 
@@ -151,7 +170,9 @@ CREATE TABLE public.student (
     first_name character varying,
     last_name character varying,
     email character varying,
-    phone character varying
+    phone character varying,
+    password character varying,
+    username character varying
 );
 
 
@@ -183,6 +204,74 @@ CREATE TABLE public.task (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     duration_minute integer
 );
+
+
+--
+-- Name: view_energy_overview; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.view_energy_overview AS
+ SELECT p.propertie_id,
+    p.city,
+    p.adress,
+    e.year,
+    sum(e.gas_bill) AS total_gas_bill,
+    sum(e.electricity_bill) AS total_electricity_bill
+   FROM (public.energy e
+     JOIN public.propertie p ON ((e.propertie_id = p.propertie_id)))
+  GROUP BY p.propertie_id, p.city, p.adress, e.year;
+
+
+--
+-- Name: view_review_overview; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.view_review_overview AS
+ SELECT r.review_id,
+    r.rating,
+    r.comment,
+    s.first_name,
+    s.last_name,
+    p.city,
+    p.adress
+   FROM ((public.review r
+     LEFT JOIN public.student s ON ((r.student_id = s.student_id)))
+     LEFT JOIN public.propertie p ON ((r.propertie_id = p.propertie_id)));
+
+
+--
+-- Name: view_task_overview; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.view_task_overview AS
+ SELECT t.task_id,
+    t.task_name,
+    t.description,
+    t.due_date,
+    t.status,
+    t.duration_minute,
+    s.first_name,
+    s.last_name,
+    p.city,
+    p.adress
+   FROM ((public.task t
+     LEFT JOIN public.student s ON ((t.student_id = s.student_id)))
+     LEFT JOIN public.propertie p ON ((t.propertie_id = p.propertie_id)));
+
+
+--
+-- Name: view_warning_overview; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.view_warning_overview AS
+ SELECT w.warning_id,
+    w.behavior,
+    w.created_at,
+    s.student_id,
+    s.first_name,
+    s.last_name
+   FROM (public.student_warning w
+     JOIN public.student s ON ((w.student_id = s.student_id)));
 
 
 --
@@ -1254,27 +1343,27 @@ COPY public.measurement (measurement_id, lid_status, weight, depth, fullness, fu
 -- Data for Name: propertie; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.propertie (propertie_id, city, rooms_available, square_meters, rental_price, adress) FROM stdin;
-1	Amsterdam	3	80	500	Keizersgracht 123
-2	Amsterdam	2	65	450	Prinsengracht 456
-4	Amsterdam	1	45	400	Singel 101
-5	Amsterdam	3	75	550	Damstraat 12
-8	Amsterdam	1	40	420	Jordaan 78
-14	Rotterdam	1	40	400	Erasmusbrug 33
-16	Groningen	2	70	420	Vismarkt 5
-17	Groningen	1	50	380	Folkingestraat 11
-3	Amsterdam	3	100	600	Herengracht 789
-6	Amsterdam	1	60	480	Leidseplein 34
-7	Amsterdam	3	55	470	Rembrandtplein 56
-9	Amsterdam	1	70	520	Vondelparklaan 90
-10	Amsterdam	1	50	460	Oudezijds
-11	Rotterdam	2	75	480	Coolsingel 1
-12	Rotterdam	1	60	450	Blaak 10
-13	Rotterdam	3	55	430	Witte de Withstraat 22
-15	Rotterdam	1	65	470	Kop van Zuid 44
-18	Groningen	1	80	500	Grote Markt 20
-19	Groningen	3	60	450	Herestraat 30
-20	Groningen	1	75	480	Hoornsemeerweg 55
+COPY public.propertie (propertie_id, city, rooms_available, square_meters, rental_price, adress, access_code) FROM stdin;
+1	Amsterdam	3	80	500	Keizersgracht 123	SH-EF88934B
+2	Amsterdam	2	65	450	Prinsengracht 456	SH-16DF0743
+4	Amsterdam	1	45	400	Singel 101	SH-3104FF57
+5	Amsterdam	3	75	550	Damstraat 12	SH-55155CA9
+8	Amsterdam	1	40	420	Jordaan 78	SH-24E20278
+14	Rotterdam	1	40	400	Erasmusbrug 33	SH-DF1E50C8
+16	Groningen	2	70	420	Vismarkt 5	SH-B1E023F0
+17	Groningen	1	50	380	Folkingestraat 11	SH-859BFB33
+3	Amsterdam	3	100	600	Herengracht 789	SH-11A93CC0
+6	Amsterdam	1	60	480	Leidseplein 34	SH-AE12BE9B
+7	Amsterdam	3	55	470	Rembrandtplein 56	SH-BB33CA1D
+9	Amsterdam	1	70	520	Vondelparklaan 90	SH-4CF439A6
+10	Amsterdam	1	50	460	Oudezijds	SH-76627AA8
+11	Rotterdam	2	75	480	Coolsingel 1	SH-4BD8B9F8
+12	Rotterdam	1	60	450	Blaak 10	SH-6F51519C
+13	Rotterdam	3	55	430	Witte de Withstraat 22	SH-9187DB80
+15	Rotterdam	1	65	470	Kop van Zuid 44	SH-C51DB66C
+18	Groningen	1	80	500	Grote Markt 20	SH-09DDC886
+19	Groningen	3	60	450	Herestraat 30	SH-9C447840
+20	Groningen	1	75	480	Hoornsemeerweg 55	SH-7D1C112A
 \.
 
 
@@ -1382,36 +1471,36 @@ COPY public.room_student (room_id, student_id, start_year, end_year) FROM stdin;
 -- Data for Name: student; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.student (student_id, first_name, last_name, email, phone) FROM stdin;
-101	Emma	Johnson	emma.johnson@xyzmail.com	+12 34 567 890
-205	James	Smith	james.smith@abcmail.com	+1 9876543210
-102	Olivia	Williams	olivia.williams@randommail.com	+134 67985 201
-206	Liam	Brown	liam.brown@domainmail.com	+1 777 000777
-103	Sophia	Jones	sophia.jones@othermail.com	+165 43210 890
-207	William	Davis	william.davis@nonexistent.com\n	+1888 555 5888\n
-104	Isabella	Miller	isabella.miller@nomail.com\n	+1234 4321 560\n
-105	Ethan	Wilson	ethan.wilson@somemail.com\n	+1 9876543210\n
-208	Oliver	Moore	oliver.moore@randommail.com\n	+199 99999 9999\n
-106	Ava	Taylor	ava.taylor@nonexistentmail.com\n	+1666 666 666\n
-107	Amelia	Anderson	amelia.anderson@domainmail.com\n	+155 55 55 555\n
-209	Michael	Thomas	michael.thomas@xyzmail.com\n	+144 4444 444\n
-108	Sophia	White	sophia.white@randommail.com\n	+1 777 777 7777\n
-109	Matthew	Harris	matthew.harris@nomail.com\n	+1888 888 8888\n
-110	Charlotte	Clark	charlotte.clark@othermail.com\n	+1 999 999 9999\n
-111	Daniel	Lewis	daniel.lewis@nonexistent.com\n	+123 4567 890\n
-210	Emily	King	emily.king@somemail.com\n	+134 6798 520\n
-112	Sebastiaan	Walker	sebastian.walker@xyzmail.com\n	+165 43 218 90\n
-113	Harper	Hall	harper.hall@randommail.com\n	+1234 432 156\n
-211	Mia	Allen	mia.allen@domainmail.com\n	+1 987654 321\n
-114	David	Young	david.young@othermail.com\n	+1 777 777 1777\n
-115	Ella	Hill	ella.hill@nonexistentmail.com\n	+155 555 5555\n
-116	Joseph	Scott	joseph.scott@randommail.com\n	+144 444 4444\n
-212	Abigail	Carter	abigail.carter@xyzmail.com\n	+12 345 678 90\n
-117	William	Adams	william.adams@domainmail.com\n	+134 679 8520\n
-118	Emma	Parker	emma.parker@somemail.com\n	+165 43 21 890\n
-119	Charlotte	Watson	charlotte.watson@randommail.com\n	+12 34 432 156\n
-213	Oliver	Brooks	oliver.brooks@othermail.com\n	+1 98765 4321\n
-120	Ava	Evans	ava.evans@nonexistent.com\n	+17777 777 777\n
+COPY public.student (student_id, first_name, last_name, email, phone, password, username) FROM stdin;
+101	Emma	Johnson	emma.johnson@xyzmail.com	+12 34 567 890	\N	\N
+205	James	Smith	james.smith@abcmail.com	+1 9876543210	\N	\N
+102	Olivia	Williams	olivia.williams@randommail.com	+134 67985 201	\N	\N
+206	Liam	Brown	liam.brown@domainmail.com	+1 777 000777	\N	\N
+103	Sophia	Jones	sophia.jones@othermail.com	+165 43210 890	\N	\N
+207	William	Davis	william.davis@nonexistent.com\n	+1888 555 5888\n	\N	\N
+104	Isabella	Miller	isabella.miller@nomail.com\n	+1234 4321 560\n	\N	\N
+105	Ethan	Wilson	ethan.wilson@somemail.com\n	+1 9876543210\n	\N	\N
+208	Oliver	Moore	oliver.moore@randommail.com\n	+199 99999 9999\n	\N	\N
+106	Ava	Taylor	ava.taylor@nonexistentmail.com\n	+1666 666 666\n	\N	\N
+107	Amelia	Anderson	amelia.anderson@domainmail.com\n	+155 55 55 555\n	\N	\N
+209	Michael	Thomas	michael.thomas@xyzmail.com\n	+144 4444 444\n	\N	\N
+108	Sophia	White	sophia.white@randommail.com\n	+1 777 777 7777\n	\N	\N
+109	Matthew	Harris	matthew.harris@nomail.com\n	+1888 888 8888\n	\N	\N
+110	Charlotte	Clark	charlotte.clark@othermail.com\n	+1 999 999 9999\n	\N	\N
+111	Daniel	Lewis	daniel.lewis@nonexistent.com\n	+123 4567 890\n	\N	\N
+210	Emily	King	emily.king@somemail.com\n	+134 6798 520\n	\N	\N
+112	Sebastiaan	Walker	sebastian.walker@xyzmail.com\n	+165 43 218 90\n	\N	\N
+113	Harper	Hall	harper.hall@randommail.com\n	+1234 432 156\n	\N	\N
+211	Mia	Allen	mia.allen@domainmail.com\n	+1 987654 321\n	\N	\N
+114	David	Young	david.young@othermail.com\n	+1 777 777 1777\n	\N	\N
+115	Ella	Hill	ella.hill@nonexistentmail.com\n	+155 555 5555\n	\N	\N
+116	Joseph	Scott	joseph.scott@randommail.com\n	+144 444 4444\n	\N	\N
+212	Abigail	Carter	abigail.carter@xyzmail.com\n	+12 345 678 90\n	\N	\N
+117	William	Adams	william.adams@domainmail.com\n	+134 679 8520\n	\N	\N
+118	Emma	Parker	emma.parker@somemail.com\n	+165 43 21 890\n	\N	\N
+119	Charlotte	Watson	charlotte.watson@randommail.com\n	+12 34 432 156\n	\N	\N
+213	Oliver	Brooks	oliver.brooks@othermail.com\n	+1 98765 4321\n	\N	\N
+120	Ava	Evans	ava.evans@nonexistent.com\n	+17777 777 777\n	\N	\N
 \.
 
 
@@ -1450,6 +1539,14 @@ SELECT pg_catalog.setval('public.bin_measurement_id_seq', 2, true);
 --
 
 SELECT pg_catalog.setval('public.energy_energy_id_seq', 1040, true);
+
+
+--
+-- Name: propertie acces_code; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.propertie
+    ADD CONSTRAINT acces_code UNIQUE (access_code);
 
 
 --
@@ -1570,6 +1667,55 @@ ALTER TABLE ONLY public.task
 
 ALTER TABLE ONLY public.propertie
     ADD CONSTRAINT propertie_pkey PRIMARY KEY (propertie_id);
+
+
+--
+-- Name: idx_energy_propertie_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_energy_propertie_id ON public.energy USING btree (propertie_id);
+
+
+--
+-- Name: idx_review_propertie_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_review_propertie_id ON public.review USING btree (propertie_id);
+
+
+--
+-- Name: idx_room_propertie_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_room_propertie_id ON public.room USING btree (propertie_id);
+
+
+--
+-- Name: idx_student_warning_student_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_student_warning_student_id ON public.student_warning USING btree (student_id);
+
+
+--
+-- Name: idx_task_propertie_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_task_propertie_id ON public.task USING btree (propertie_id);
+
+
+--
+-- Name: idx_task_student_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_task_student_id ON public.task USING btree (student_id);
+
+
+--
+-- Name: propertie trigger_generate_access_code; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trigger_generate_access_code BEFORE INSERT ON public.propertie FOR EACH ROW EXECUTE FUNCTION public.generate_access_code();
 
 
 --
