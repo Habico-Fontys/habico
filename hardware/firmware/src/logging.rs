@@ -8,7 +8,7 @@ use reqwless::client::{HttpClient, TlsConfig, TlsVerify};
 use reqwless::headers::ContentType;
 use reqwless::request::{Method, RequestBuilder};
 use serde::Serialize;
-use test_tof_vl53l7cx::vl53l7cx::GRID_SIZE;
+use crate::vl53l7cx::GRID_SIZE;
 
 use crate::config::{DEVICE_ID, FIRMWARE_VERSION, LOG_INTERVAL};
 use crate::error::SensorError;

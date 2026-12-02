@@ -1,4 +1,4 @@
-use test_tof_vl53l7cx::vl53l7cx::{DistanceMatrix, GRID_SIZE};
+use crate::vl53l7cx::{DistanceMatrix, GRID_SIZE};
 
 use crate::error::SensorError;
 use crate::fill_level::{

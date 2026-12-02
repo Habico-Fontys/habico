@@ -1447,6 +1447,8 @@ checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 name = "firmware"
 version = "0.1.0"
 dependencies = [
+ "bindgen",
+ "cc",
  "defmt 1.2.0",
  "der 0.8.3",
  "embassy-executor",
@@ -1468,7 +1470,6 @@ dependencies = [
  "static_cell",
  "test-load-cell",
  "test-tof-sensor",
- "test-tof-vl53l7cx",
 ]
 
 [[package]]
@@ -2643,21 +2644,6 @@ dependencies = [
 name = "test-tof-sensor"
 version = "0.1.0"
 dependencies = [
- "critical-section",
- "defmt 1.2.0",
- "esp-alloc",
- "esp-bootloader-esp-idf",
- "esp-hal",
- "panic-rtt-target",
- "rtt-target",
-]
-
-[[package]]
-name = "test-tof-vl53l7cx"
-version = "0.1.0"
-dependencies = [
- "bindgen",
- "cc",
  "critical-section",
  "defmt 1.2.0",
  "esp-alloc",

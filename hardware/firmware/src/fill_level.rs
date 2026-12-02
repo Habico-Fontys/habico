@@ -3,7 +3,7 @@ use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::signal::Signal;
 use embassy_time::{Duration, Ticker, Timer, with_timeout};
 use test_tof_sensor::vl6180x::{Error as Vl6180Error, Vl6180x};
-use test_tof_vl53l7cx::vl53l7cx::{DistanceMatrix, GRID_SIZE, Vl53l7cx};
+use crate::vl53l7cx::{DistanceMatrix, GRID_SIZE, Vl53l7cx};
 
 use crate::config::MEASURE_INTERVAL;
 use crate::error::SensorError;

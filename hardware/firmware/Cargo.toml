@@ -57,7 +57,10 @@ serde-json-core = "0.6.0"
 
 test-load-cell    = { path = "../test-load-cell" }
 test-tof-sensor   = { path = "../test-tof-sensor" }
-test-tof-vl53l7cx = { path = "../test-tof-vl53l7cx" }
+
+[build-dependencies]
+bindgen = "0.73.2"
+cc      = "1.11.3"
 
 [profile.dev]
 # The default debug profile is too slow and too big for resource-constrained devices.
