@@ -76,8 +76,10 @@ package "fill level" {
     Ticker::every(MEASURE_INTERVAL)
   }
 
-  class FILL_LEVEL <<static Signal>> {
-    Signal<CriticalSectionRawMutex, Result<FillLevel, SensorError>>
+  class FILL_LEVEL <<static Watch>> {
+    Watch<CriticalSectionRawMutex, Result<FillLevel, SensorError>, 2>
+    --
+    one receiver for logging, one for the status light
   }
 
   interface FillLevelSensor {
@@ -170,6 +172,45 @@ package "logging" {
   }
 }
 
+package "status light" {
+  class status_light_task <<task>> {
+    + async status_light_task(light: impl StatusLight)
+    --
+    awaits FILL_LEVEL receiver.changed()
+    lid open: keep the last colour
+    sensor error: light off
+  }
+
+  interface StatusLight {
+    + show(color: Rgb)
+  }
+
+  class RgbLed {
+    - red: ledc::Channel<LowSpeed>
+    - green: ledc::Channel<LowSpeed>
+    - blue: ledc::Channel<LowSpeed>
+    --
+    common cathode, PWM via LEDC
+    GPIO20 / GPIO21 / GPIO22
+  }
+
+  class Rgb <<struct>> {
+    + red: u8
+    + green: u8
+    + blue: u8
+  }
+
+  class fill_level_color <<pure fn>> {
+    + fill_level_color(percent: u8): Rgb
+    --
+    0 % green -> 50 % orange -> 100 % red
+  }
+
+  class MockStatusLight <<mock>> {
+    logs the colour over defmt
+  }
+}
+
 component "Webapp" as Webapp
 
 main ..> scale_task : spawns
@@ -177,6 +218,7 @@ main ..> fill_level_task : spawns
 main ..> logging_task : spawns
 main ..> wifi_task : spawns
 main ..> net_task : spawns
+main ..> status_light_task : spawns
 main ..> NET_STACK
 main ..> Config
 
@@ -192,10 +234,17 @@ TofFillLevelSensor *-- Vl53l7cx
 TofFillLevelSensor ..> FillLevel : creates
 FillLevel *-- DistanceMatrix
 Vl53l7cx ..> DistanceMatrix : creates
-fill_level_task ..> FILL_LEVEL : signal()
+fill_level_task ..> FILL_LEVEL : send()
 
 WEIGHT ..> logging_task : try_take()
-FILL_LEVEL ..> logging_task : try_take()
+FILL_LEVEL ..> logging_task : try_changed()
+FILL_LEVEL ..> status_light_task : changed().await
+status_light_task --> StatusLight
+StatusLight <|.. RgbLed
+StatusLight <|.. MockStatusLight
+status_light_task ..> fill_level_color
+fill_level_color ..> Rgb : creates
+StatusLight ..> Rgb
 WIFI_RSSI ..> logging_task : try_take()
 wifi_task ..> WIFI_RSSI : signal()
 
