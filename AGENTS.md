@@ -7,8 +7,7 @@
   - `firmware/` — The device firmware, structured as in `docs/firmware-class-diagram.puml`: embassy tasks for weight, fill level, Wi-Fi and posting a measurement to the webapp every minute. Reuses the drivers from the prototype crates as path dependencies. Needs `API_URL`, `DEVICE_ID`, `DEVICE_TOKEN`, `WIFI_SSID` and `WIFI_PASSWORD` in the environment at build time, also for `cargo clippy`.
   - `test-load-cell/` — Prototype that reads a load cell through an HX711 and logs grams over RTT.
   - `test-tof-vl53l7cx/` — Prototype for the VL53L7CX ToF sensor. Vendors ST's C ULD driver in `vl53l7cx/`, compiled with clang and bound with bindgen in `build.rs` (needs `clang`/libclang on the host); the platform layer (I2C, delays) is implemented in Rust in `src/vl53l7cx.rs`.
-  - `test-tof-vl53l0x/` — Prototype for the VL53L0X ToF sensor in long range mode (up to ~2 m). Pure Rust register-level driver in `src/vl53l0x.rs`, ported from the init and calibration sequence in Pololu's VL53L0X Arduino library; logs single-shot range in mm over RTT.
-  - `test-tof-vl6180/` — Prototype for the VL6180X ToF sensor. Pure Rust register-level driver in `src/vl6180x.rs` (init settings from ST AN4545), logs single-shot range in mm over RTT.
+  - `test-tof-sensor/` — Prototype for the VL6180X ToF sensor. Pure Rust register-level driver in `src/vl6180x.rs` (init settings from ST AN4545), logs single-shot range in mm over RTT.
 
 ## webapp
 

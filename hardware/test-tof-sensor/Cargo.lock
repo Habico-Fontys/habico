@@ -1265,7 +1265,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "test-tof-vl6180"
+name = "test-tof-sensor"
 version = "0.1.0"
 dependencies = [
  "critical-section",
