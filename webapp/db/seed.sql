@@ -151,7 +151,9 @@ CREATE TABLE public.student (
     first_name character varying,
     last_name character varying,
     email character varying,
-    phone character varying
+    phone character varying,
+    password character varying,
+    username character varying
 );
 
 
@@ -1382,36 +1384,36 @@ COPY public.room_student (room_id, student_id, start_year, end_year) FROM stdin;
 -- Data for Name: student; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.student (student_id, first_name, last_name, email, phone) FROM stdin;
-101	Emma	Johnson	emma.johnson@xyzmail.com	+12 34 567 890
-205	James	Smith	james.smith@abcmail.com	+1 9876543210
-102	Olivia	Williams	olivia.williams@randommail.com	+134 67985 201
-206	Liam	Brown	liam.brown@domainmail.com	+1 777 000777
-103	Sophia	Jones	sophia.jones@othermail.com	+165 43210 890
-207	William	Davis	william.davis@nonexistent.com\n	+1888 555 5888\n
-104	Isabella	Miller	isabella.miller@nomail.com\n	+1234 4321 560\n
-105	Ethan	Wilson	ethan.wilson@somemail.com\n	+1 9876543210\n
-208	Oliver	Moore	oliver.moore@randommail.com\n	+199 99999 9999\n
-106	Ava	Taylor	ava.taylor@nonexistentmail.com\n	+1666 666 666\n
-107	Amelia	Anderson	amelia.anderson@domainmail.com\n	+155 55 55 555\n
-209	Michael	Thomas	michael.thomas@xyzmail.com\n	+144 4444 444\n
-108	Sophia	White	sophia.white@randommail.com\n	+1 777 777 7777\n
-109	Matthew	Harris	matthew.harris@nomail.com\n	+1888 888 8888\n
-110	Charlotte	Clark	charlotte.clark@othermail.com\n	+1 999 999 9999\n
-111	Daniel	Lewis	daniel.lewis@nonexistent.com\n	+123 4567 890\n
-210	Emily	King	emily.king@somemail.com\n	+134 6798 520\n
-112	Sebastiaan	Walker	sebastian.walker@xyzmail.com\n	+165 43 218 90\n
-113	Harper	Hall	harper.hall@randommail.com\n	+1234 432 156\n
-211	Mia	Allen	mia.allen@domainmail.com\n	+1 987654 321\n
-114	David	Young	david.young@othermail.com\n	+1 777 777 1777\n
-115	Ella	Hill	ella.hill@nonexistentmail.com\n	+155 555 5555\n
-116	Joseph	Scott	joseph.scott@randommail.com\n	+144 444 4444\n
-212	Abigail	Carter	abigail.carter@xyzmail.com\n	+12 345 678 90\n
-117	William	Adams	william.adams@domainmail.com\n	+134 679 8520\n
-118	Emma	Parker	emma.parker@somemail.com\n	+165 43 21 890\n
-119	Charlotte	Watson	charlotte.watson@randommail.com\n	+12 34 432 156\n
-213	Oliver	Brooks	oliver.brooks@othermail.com\n	+1 98765 4321\n
-120	Ava	Evans	ava.evans@nonexistent.com\n	+17777 777 777\n
+COPY public.student (student_id, first_name, last_name, email, phone, password, username) FROM stdin;
+101	Emma	Johnson	emma.johnson@xyzmail.com	+12 34 567 890	\N	\N
+205	James	Smith	james.smith@abcmail.com	+1 9876543210	\N	\N
+102	Olivia	Williams	olivia.williams@randommail.com	+134 67985 201	\N	\N
+206	Liam	Brown	liam.brown@domainmail.com	+1 777 000777	\N	\N
+103	Sophia	Jones	sophia.jones@othermail.com	+165 43210 890	\N	\N
+207	William	Davis	william.davis@nonexistent.com\n	+1888 555 5888\n	\N	\N
+104	Isabella	Miller	isabella.miller@nomail.com\n	+1234 4321 560\n	\N	\N
+105	Ethan	Wilson	ethan.wilson@somemail.com\n	+1 9876543210\n	\N	\N
+208	Oliver	Moore	oliver.moore@randommail.com\n	+199 99999 9999\n	\N	\N
+106	Ava	Taylor	ava.taylor@nonexistentmail.com\n	+1666 666 666\n	\N	\N
+107	Amelia	Anderson	amelia.anderson@domainmail.com\n	+155 55 55 555\n	\N	\N
+209	Michael	Thomas	michael.thomas@xyzmail.com\n	+144 4444 444\n	\N	\N
+108	Sophia	White	sophia.white@randommail.com\n	+1 777 777 7777\n	\N	\N
+109	Matthew	Harris	matthew.harris@nomail.com\n	+1888 888 8888\n	\N	\N
+110	Charlotte	Clark	charlotte.clark@othermail.com\n	+1 999 999 9999\n	\N	\N
+111	Daniel	Lewis	daniel.lewis@nonexistent.com\n	+123 4567 890\n	\N	\N
+210	Emily	King	emily.king@somemail.com\n	+134 6798 520\n	\N	\N
+112	Sebastiaan	Walker	sebastian.walker@xyzmail.com\n	+165 43 218 90\n	\N	\N
+113	Harper	Hall	harper.hall@randommail.com\n	+1234 432 156\n	\N	\N
+211	Mia	Allen	mia.allen@domainmail.com\n	+1 987654 321\n	\N	\N
+114	David	Young	david.young@othermail.com\n	+1 777 777 1777\n	\N	\N
+115	Ella	Hill	ella.hill@nonexistentmail.com\n	+155 555 5555\n	\N	\N
+116	Joseph	Scott	joseph.scott@randommail.com\n	+144 444 4444\n	\N	\N
+212	Abigail	Carter	abigail.carter@xyzmail.com\n	+12 345 678 90\n	\N	\N
+117	William	Adams	william.adams@domainmail.com\n	+134 679 8520\n	\N	\N
+118	Emma	Parker	emma.parker@somemail.com\n	+165 43 21 890\n	\N	\N
+119	Charlotte	Watson	charlotte.watson@randommail.com\n	+12 34 432 156\n	\N	\N
+213	Oliver	Brooks	oliver.brooks@othermail.com\n	+1 98765 4321\n	\N	\N
+120	Ava	Evans	ava.evans@nonexistent.com\n	+17777 777 777\n	\N	\N
 \.
 
 
