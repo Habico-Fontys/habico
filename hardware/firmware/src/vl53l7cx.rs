@@ -18,14 +18,24 @@ mod sys {
 pub use sys::VL53L7CX_Platform;
 
 pub const DEFAULT_ADDRESS: u8 = 0x29;
+pub const GRID_SIZE: usize = 8;
+const ZONES: usize = GRID_SIZE * GRID_SIZE;
+const RANGING_FREQUENCY_HZ: u8 = 1;
 
 const STATUS_OK: u8 = 0;
 const STATUS_ERROR: u8 = 255;
 
 type Bus = I2c<'static, Blocking>;
 
+#[derive(Clone, Copy, Debug, defmt::Format)]
+pub struct DistanceMatrix {
+    pub zones_mm: [[u16; GRID_SIZE]; GRID_SIZE],
+    pub status: [[u8; GRID_SIZE]; GRID_SIZE],
+}
+
 pub struct Vl53l7cx<'a> {
     dev: sys::VL53L7CX_Configuration,
+    results: sys::VL53L7CX_ResultsData,
     _bus: PhantomData<&'a mut Bus>,
 }
 
@@ -37,6 +47,8 @@ impl<'a> Vl53l7cx<'a> {
         dev.platform.bus = (bus as *mut Bus).cast();
         Self {
             dev,
+            // SAFETY: the results are plain C data for which all-zero is a valid value.
+            results: unsafe { core::mem::zeroed() },
             _bus: PhantomData,
         }
     }
@@ -49,6 +61,50 @@ impl<'a> Vl53l7cx<'a> {
             STATUS_OK => Ok(is_alive != 0),
             error => Err(error),
         }
+    }
+
+    /// Uploads the sensor firmware over I2C, which blocks for a few seconds.
+    pub fn init(&mut self) -> Result<(), u8> {
+        // SAFETY: see `is_alive`.
+        check(unsafe { sys::vl53l7cx_init(&mut self.dev) })?;
+        check(unsafe { sys::vl53l7cx_set_resolution(&mut self.dev, ZONES as u8) })?;
+        check(unsafe {
+            sys::vl53l7cx_set_ranging_frequency_hz(&mut self.dev, RANGING_FREQUENCY_HZ)
+        })
+    }
+
+    pub fn start_ranging(&mut self) -> Result<(), u8> {
+        // SAFETY: see `is_alive`.
+        check(unsafe { sys::vl53l7cx_start_ranging(&mut self.dev) })
+    }
+
+    pub fn data_ready(&mut self) -> Result<bool, u8> {
+        let mut is_ready = 0;
+        // SAFETY: see `is_alive`.
+        check(unsafe { sys::vl53l7cx_check_data_ready(&mut self.dev, &mut is_ready) })?;
+        Ok(is_ready != 0)
+    }
+
+    pub fn read_ranging_data(&mut self) -> Result<DistanceMatrix, u8> {
+        // SAFETY: see `is_alive`.
+        check(unsafe { sys::vl53l7cx_get_ranging_data(&mut self.dev, &mut self.results) })?;
+        let mut matrix = DistanceMatrix {
+            zones_mm: [[0; GRID_SIZE]; GRID_SIZE],
+            status: [[0; GRID_SIZE]; GRID_SIZE],
+        };
+        for zone in 0..ZONES {
+            let (row, column) = (zone / GRID_SIZE, zone % GRID_SIZE);
+            matrix.zones_mm[row][column] = self.results.distance_mm[zone].max(0) as u16;
+            matrix.status[row][column] = self.results.target_status[zone];
+        }
+        Ok(matrix)
+    }
+}
+
+fn check(status: u8) -> Result<(), u8> {
+    match status {
+        STATUS_OK => Ok(()),
+        error => Err(error),
     }
 }
 

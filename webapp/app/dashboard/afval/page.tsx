@@ -16,6 +16,8 @@ import {
 import { useLocalStorageValue } from "@/hooks/useLocalStorageValue";
 import { useLocalization } from "@/components/LocalizationProvider";
 import { BEGIN_SENSOR, isSensorData, SENSOR_OPSLAG } from "./sensor";
+import { useLaatsteMeting } from "./_hooks/useLaatsteMeting";
+import { formatDeksel, formatGewicht, formatLaatstActief } from "./_lib/meting";
 
 // ---------- 1. Installatie ----------
 // Plaats dit bestand in app/dashboard/afval/page.tsx.
@@ -157,6 +159,9 @@ export default function AfvalPage() {
     BEGIN_SENSOR,
     isSensorData,
   );
+  const live = useLaatsteMeting();
+  const vulgraad = live.vulgraad ?? 0;
+  const laatstActief = formatLaatstActief(live.meting?.leeftijdSeconden ?? null);
   const [vandaag, setVandaag] = useState("");
   const [gegevens, setGegevens] = useState<HuisAfval>({ momenten: [], problemen: [] });
   const [geladen, setGeladen] = useState(false);
@@ -164,7 +169,7 @@ export default function AfvalPage() {
   const [melding, setMelding] = useState("");
   const [venster, setVenster] = useState<Venster>(null);
   const [vulling, setVulling] = useState(0);
-  const [laatstActief, setLaatstActief] = useState(4);
+  const getoondeVulling = useRef(0);
   const dialoog = useRef<HTMLDialogElement>(null);
 
   // Formuliervelden voor een ophaalmoment.
@@ -226,15 +231,20 @@ export default function AfvalPage() {
     const voorkeur = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const start = performance.now();
+    const vanaf = getoondeVulling.current;
+    function toon(waarde: number) {
+      getoondeVulling.current = waarde;
+      setVulling(waarde);
+    }
     function stap(nu: number) {
       const voortgang = Math.min((nu - start) / 1100, 1);
-      setVulling(sensor.vulgraad * (1 - Math.pow(1 - voortgang, 3)));
+      toon(vanaf + (vulgraad - vanaf) * (1 - Math.pow(1 - voortgang, 3)));
       if (voortgang < 1) frame = requestAnimationFrame(stap);
     }
     function directTonen() {
       if (voorkeur.matches) {
         cancelAnimationFrame(frame);
-        setVulling(sensor.vulgraad);
+        toon(vulgraad);
       }
     }
     if (voorkeur.matches) directTonen();
@@ -244,13 +254,10 @@ export default function AfvalPage() {
       cancelAnimationFrame(frame);
       voorkeur.removeEventListener("change", directTonen);
     };
-  }, [sensor.vulgraad]);
+  }, [vulgraad]);
 
-  // Voorbeeldsensor: de meting wordt niet kunstmatig vernieuwd.
   useEffect(() => {
-    const start = Date.now() - 4 * 60000;
     const timer = window.setInterval(() => {
-      setLaatstActief(Math.floor((Date.now() - start) / 60000));
       setVandaag(datumSleutel(new Date()));
     }, 60000);
     return () => window.clearInterval(timer);
@@ -430,7 +437,7 @@ export default function AfvalPage() {
               </button>
               <button
                 onClick={() => setVenster("sensor")}
-                aria-label={`Sensorstatus: laatst actief ${laatstActief} minuten geleden`}
+                aria-label={`Sensorstatus: laatst actief ${laatstActief}`}
                 title="Sensorstatus"
                 className={`${knop} !px-3 bg-[#e9eaff] text-[#1D38FF] hover:bg-[#dce2ff]`}
               >
@@ -444,7 +451,7 @@ export default function AfvalPage() {
                 viewBox="0 0 200 200"
                 className="w-full -rotate-90"
                 role="img"
-                aria-label={`Container voor ${sensor.vulgraad} procent gevuld`}
+                aria-label={`Container voor ${vulgraad} procent gevuld`}
               >
                 <circle
                   cx="100"
@@ -482,7 +489,7 @@ export default function AfvalPage() {
                 Nog ruimte
               </span>
               <p className="mt-3 text-xs text-[#6687b0]">
-                {100 - sensor.vulgraad}% beschikbaar
+                {100 - vulgraad}% beschikbaar
               </p>
             </div>
           </div>
@@ -491,7 +498,7 @@ export default function AfvalPage() {
             className="flex min-h-8 items-center justify-center gap-2 text-xs text-[#6687b0] transition hover:text-[#1D38FF]"
           >
             <Radio size={13} />
-            Laatst actief {laatstActief} min geleden
+            Laatst actief {laatstActief}
             <ChevronRight size={13} />
           </button>
         </Card>
@@ -652,15 +659,16 @@ export default function AfvalPage() {
               <Radio size={24} />
               <div>
                 <p className="font-semibold">Sensor aangesloten</p>
-                <p className="mt-1 text-xs">Laatst actief {laatstActief} min geleden</p>
+                <p className="mt-1 text-xs">Laatst actief {laatstActief}</p>
               </div>
             </div>
             <dl className="space-y-4 text-sm">
               {[
                 ["Container", sensor.naam],
                 ["Afvalsoort", sensor.soort],
-                ["Vulgraad", `${sensor.vulgraad}%`],
-                ["Batterij", `${sensor.batterij}%`],
+                ["Vulgraad", `${vulgraad}%`],
+                ["Gewicht", formatGewicht(live.meting?.gewichtGram ?? null)],
+                ["Deksel", formatDeksel(live.meting?.dekselOpen ?? null)],
               ].map(([naam, waarde]) => (
                 <div
                   key={naam}

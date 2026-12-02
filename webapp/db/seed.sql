@@ -1719,19 +1719,11 @@ CREATE TRIGGER trigger_generate_access_code BEFORE INSERT ON public.propertie FO
 
 
 --
--- Name: bin fk_bin_measurement; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.bin
-    ADD CONSTRAINT fk_bin_measurement FOREIGN KEY (bin_id) REFERENCES public.measurement(measurement_id) NOT VALID;
-
-
---
 -- Name: bin fk_bin_propertie; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.bin
-    ADD CONSTRAINT fk_bin_propertie FOREIGN KEY (bin_id) REFERENCES public.propertie(propertie_id) NOT VALID;
+    ADD CONSTRAINT fk_bin_propertie FOREIGN KEY (propertie_id) REFERENCES public.propertie(propertie_id) NOT VALID;
 
 
 --
@@ -1747,7 +1739,7 @@ ALTER TABLE ONLY public.energy
 --
 
 ALTER TABLE ONLY public.measurement
-    ADD CONSTRAINT fk_measurement_bin FOREIGN KEY (measurement_id) REFERENCES public.bin(bin_id) NOT VALID;
+    ADD CONSTRAINT fk_measurement_bin FOREIGN KEY (bin_id) REFERENCES public.bin(bin_id) NOT VALID;
 
 
 --

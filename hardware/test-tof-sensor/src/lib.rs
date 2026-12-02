@@ -1,3 +1,3 @@
 #![no_std]
 
-pub mod vl53l7cx;
+pub mod vl6180x;

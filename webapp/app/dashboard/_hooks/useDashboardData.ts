@@ -16,6 +16,7 @@ import {
   type GrafiekDag,
 } from "../_lib/dashboard";
 import { useVandaag } from "./useVandaag";
+import { useLaatsteMeting } from "../afval/_hooks/useLaatsteMeting";
 import {
   ACTIVITEITEN_OPSLAG,
   BEGIN_ACTIVITEITEN,
@@ -76,11 +77,13 @@ export function useDashboardData(): DashboardData {
     BEGIN_ACTIVITEITEN,
     isAgendaActiviteiten,
   );
-  const [sensor] = useLocalStorageValue(
+  const [opgeslagenSensor] = useLocalStorageValue(
     SENSOR_OPSLAG,
     BEGIN_SENSOR,
     isSensorData,
   );
+  const live = useLaatsteMeting();
+  const sensor = { ...opgeslagenSensor, vulgraad: live.vulgraad ?? 0 };
 
   const bijdragen = useMemo(() => {
     if (!vandaag) return [];

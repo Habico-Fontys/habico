@@ -13,16 +13,14 @@ use esp_hal::i2c::master::{Config as I2cConfig, I2c};
 use esp_hal::main;
 use esp_hal::time::{Duration, Instant, Rate};
 use panic_rtt_target as _;
-use test_tof_sensor::vl53l7cx::{DEFAULT_ADDRESS, Vl53l7cx};
+use test_tof_sensor::vl6180x::{DEFAULT_ADDRESS, Vl6180x};
 
 extern crate alloc;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
-#[allow(
-    clippy::large_stack_frames,
-    reason = "the VL53L7CX driver configuration holds a large temporary buffer"
-)]
+const MEASURE_INTERVAL: Duration = Duration::from_millis(200);
+
 #[main]
 fn main() -> ! {
     rtt_target::rtt_init_defmt!();
@@ -50,15 +48,23 @@ fn main() -> ! {
     .with_sda(peripherals.GPIO6)
     .with_scl(peripherals.GPIO7);
 
-    let mut sensor = Vl53l7cx::new(&mut i2c, DEFAULT_ADDRESS);
+    let mut sensor = Vl6180x::new(&mut i2c, DEFAULT_ADDRESS);
+
+    match sensor.is_alive() {
+        Ok(true) => info!("VL6180X is alive"),
+        Ok(false) => error!("VL6180X not detected"),
+        Err(e) => error!("VL6180X I2C error: {}", e),
+    }
+    if let Err(e) = sensor.init() {
+        error!("VL6180X init failed: {}", e);
+    }
 
     loop {
-        match sensor.is_alive() {
-            Ok(true) => info!("VL53L7CX is alive"),
-            Ok(false) => error!("VL53L7CX not detected"),
-            Err(status) => error!("VL53L7CX I2C error, status {}", status),
+        match sensor.measure_range_mm() {
+            Ok(range) => info!("Range: {} mm", range),
+            Err(e) => error!("Range measurement failed: {}", e),
         }
         let delay_start = Instant::now();
-        while delay_start.elapsed() < Duration::from_millis(1000) {}
+        while delay_start.elapsed() < MEASURE_INTERVAL {}
     }
 }
