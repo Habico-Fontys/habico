@@ -21,4 +21,4 @@ export API_URL=https://habico.example.nl DEVICE_ID=habico-01 DEVICE_TOKEN=... WI
 cargo run --release
 ```
 
-Every minute the firmware sends `POST $API_URL/api/bin/measurements` with `Authorization: Bearer $DEVICE_TOKEN` and a JSON body as shown in `docs/firmware-class-diagram.puml`. TLS uses embedded-tls, which needs a server with TLS 1.3 and `TLS_AES_128_GCM_SHA256`, and doesn't verify the server certificate.
+Every second the firmware sends `POST $API_URL/api/bin/measurements` with `Authorization: Bearer $DEVICE_TOKEN` and a JSON body as shown in `docs/firmware-class-diagram.puml`. TLS uses embedded-tls, which needs a server with TLS 1.3 and `TLS_AES_128_GCM_SHA256`, and doesn't verify the server certificate.

@@ -1,7 +1,7 @@
 use embassy_time::Duration;
 
 pub const MEASURE_INTERVAL: Duration = Duration::from_secs(1);
-pub const LOG_INTERVAL: Duration = Duration::from_secs(60);
+pub const LOG_INTERVAL: Duration = Duration::from_secs(1);
 
 pub const API_URL: &str = env!("API_URL");
 pub const DEVICE_ID: &str = env!("DEVICE_ID");
