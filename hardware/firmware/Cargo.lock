@@ -1467,6 +1467,7 @@ dependencies = [
  "serde-json-core",
  "static_cell",
  "test-load-cell",
+ "test-tof-sensor",
  "test-tof-vl53l7cx",
 ]
 
@@ -2636,6 +2637,19 @@ dependencies = [
  "panic-rtt-target",
  "rtt-target",
  "smoltcp",
+]
+
+[[package]]
+name = "test-tof-sensor"
+version = "0.1.0"
+dependencies = [
+ "critical-section",
+ "defmt 1.2.0",
+ "esp-alloc",
+ "esp-bootloader-esp-idf",
+ "esp-hal",
+ "panic-rtt-target",
+ "rtt-target",
 ]
 
 [[package]]

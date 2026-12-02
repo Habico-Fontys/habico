@@ -56,6 +56,7 @@ serde           = { version = "1.0.228", default-features = false, features = ["
 serde-json-core = "0.6.0"
 
 test-load-cell    = { path = "../test-load-cell" }
+test-tof-sensor   = { path = "../test-tof-sensor" }
 test-tof-vl53l7cx = { path = "../test-tof-vl53l7cx" }
 
 [profile.dev]
