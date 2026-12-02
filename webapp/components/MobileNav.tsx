@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Check,
   LayoutDashboard,
+  MessageSquareText,
   Pencil,
   Plus,
   RotateCcw,
@@ -15,6 +16,7 @@ import {
   User,
   Users,
   ListChecks,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -28,6 +30,8 @@ const alleItems: NavItem[] = [
   { id: "activiteiten", href: "/dashboard/activiteiten", label: "Activiteiten", icon: PartyPopper },
   { id: "huisgenoten", href: "/dashboard/huisgenoten", label: "Huisgenoten", icon: Users },
   { id: "takenlijst", href: "/dashboard/takenlijst", label: "Takenlijst", icon: ListChecks },
+  { id: "meldingen", href: "/dashboard/meldingen", label: "Meldingen", icon: MessageSquareText },
+  { id: "energie", href: "/dashboard/energie", label: "Energie", icon: Zap },
   { id: "profiel", href: "/dashboard/profiel", label: "Profiel", icon: User },
 ];
 

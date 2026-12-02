@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, PartyPopper, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageSquareText, PartyPopper, Trash2 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import SidebarProfielLink from '@/components/SidebarProfielLink'; // NIEUW
 import { useHuidigHuis } from '@/components/HuidigHuisBadge';
@@ -16,6 +16,7 @@ const items = [
   { href: '/dashboard/boodschappenlijst', label: 'Boodschappen', icon: 'shoppingcart' },
   { href: '/dashboard/takenlijst', label: 'Takenlijst', icon: 'listchecks' },
   { href: '/dashboard/afval', label: 'Afval', icon: 'trash' },
+  { href: '/dashboard/energie', label: 'Energie', icon: 'zap' },
 ];
 
 const paths: Record<string, string> = {
@@ -26,12 +27,14 @@ const paths: Record<string, string> = {
   shoppingcart:
     'M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z',
   listchecks: 'M13 6h8M13 12h8M13 18h8M3 7l2 2 4-4M3 17l2 2 4-4',
+  zap: 'm13 2-9 12h7l-1 8 10-12h-7l1-8Z',
 };
 
 export function Sidebar() {
   const pathname = usePathname();
   const currentHouse = useHuidigHuis();
-  const huisgenotenActief = pathname.startsWith('/dashboard/huisgenoten');
+  const meldingenActief = pathname === '/dashboard/meldingen';
+  const huisgenotenActief = pathname.startsWith('/dashboard/huisgenoten') || meldingenActief;
   const huisgenotenPaginaActief = pathname === '/dashboard/huisgenoten';
   const [huisOpen, setHuisOpen] = useState(huisgenotenActief);
   const [collapsed, setCollapsed] = useState(false);
@@ -43,7 +46,7 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`bg-habico-white text-ink flex w-full shrink-0 flex-col px-4 py-4 transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:py-7 ${
+      className={`bg-habico-white text-ink flex w-full shrink-0 flex-col px-4 py-4 transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:overflow-y-auto md:py-7 ${
         collapsed ? 'md:w-[76px] md:px-3' : 'md:w-[248px] md:px-5'
       }`}
     >
@@ -202,6 +205,28 @@ export function Sidebar() {
               }`}
             >
               Van huis wisselen
+            </span>
+          </Link>
+          <Link
+            href="/dashboard/meldingen"
+            aria-current={meldingenActief ? 'page' : undefined}
+            tabIndex={huisOpen ? 0 : -1}
+            title="Meldingen"
+            className={`flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold transition-colors ${
+              collapsed ? 'justify-center gap-0 md:px-0' : 'gap-2'
+            } ${
+              meldingenActief
+                ? 'bg-habico-grey text-habico-navy shadow-sm'
+                : 'text-habico-blue/75 hover:bg-habico-grey/70 hover:text-habico-navy'
+            }`}
+          >
+            <MessageSquareText aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.8} />
+            <span
+              className={`max-w-40 overflow-hidden whitespace-nowrap opacity-100 transition-[max-width,opacity] duration-300 motion-reduce:transition-none ${
+                collapsed ? 'md:max-w-0 md:opacity-0' : ''
+              }`}
+            >
+              Meldingen
             </span>
           </Link>
         </div>
