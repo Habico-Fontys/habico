@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   cacheComponents: true,
   partialPrefetching: true,
+  output: "standalone",
   images: {
     localPatterns: [
       {

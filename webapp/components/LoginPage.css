@@ -2,7 +2,7 @@ html:has(.habico-login),
 body:has(.habico-login) {
   margin: 0;
   height: 100%;
-  overflow: hidden !important;
+  /* overflow: hidden !important; */
   overscroll-behavior: none;
 }
 .habico-login {

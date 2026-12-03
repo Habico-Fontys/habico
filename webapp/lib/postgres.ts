@@ -25,9 +25,13 @@ export function getPostgresPool() {
     throw new DatabaseSetupError("DATABASE_URL is not a valid PostgreSQL URL.");
   }
 
-  if (!["localhost", "127.0.0.1", "::1"].includes(hostname)) {
+  const allowedHosts = (process.env.DATABASE_ALLOWED_HOSTS ?? "localhost,127.0.0.1,::1")
+    .split(",")
+    .map((host) => host.trim());
+
+  if (!allowedHosts.includes(hostname)) {
     throw new DatabaseSetupError(
-      "DATABASE_URL must point to a local PostgreSQL host.",
+      "DATABASE_URL must point to an allowed PostgreSQL host.",
     );
   }
 
