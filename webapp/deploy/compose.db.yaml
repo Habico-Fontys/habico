@@ -1,0 +1,21 @@
+name: habico-db
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: habico
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: habico
+    ports:
+      - "${DB_BIND_IP:?set DB_BIND_IP in .env}:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ../db/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U habico -d habico"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres-data:
