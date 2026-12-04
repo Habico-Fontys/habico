@@ -18,17 +18,11 @@ export default function EnergiePagina() {
 
   return (
     <main className="mx-auto w-full max-w-[1500px] p-4 text-dashboard-ink sm:p-6 lg:p-10">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="paginakop">
-            Energie<span className="text-fire-orange">.</span>
-          </h1>
-          <p className="mt-2 text-dashboard-muted introductietekst">{huis.name}</p>
-        </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-dashboard-border bg-dashboard-surface px-4 py-2 text-xs">
-          <span aria-hidden="true" className="size-2 rounded-full bg-fire-orange" />
-          Voorbeeldgegevens
-        </span>
+      <header className="mb-7">
+        <h1 className="paginakop">
+          Energie<span className="text-fire-orange">.</span>
+        </h1>
+        <p className="mt-2 text-dashboard-muted introductietekst">{huis.name}</p>
       </header>
       {overzicht && (
         <div className="grid gap-5">

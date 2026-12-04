@@ -27,14 +27,11 @@ export function Maandvenster({ maand, locale, onSluit }: { maand: Maand; locale:
       aria-labelledby="energie-maandtitel"
       className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-3xl border border-dashboard-border bg-dashboard-surface p-0 text-dashboard-ink shadow-2xl backdrop:bg-dashboard-dark/60 motion-safe:open:animate-[rise-in_240ms_ease-out]"
     >
-      <header className="flex items-start gap-3 border-b border-dashboard-border bg-linear-to-br from-habico-soft-blue to-dashboard-surface p-4 sm:p-6">
+      <header className="flex items-center gap-3 border-b border-dashboard-border bg-linear-to-br from-habico-soft-blue to-dashboard-surface p-4 sm:p-6">
         <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-dashboard-surface text-habico-blue">
           <CalendarDays size={21} aria-hidden="true" />
         </div>
-        <div className="min-w-0 flex-1">
-          <h2 id="energie-maandtitel" className="text-xl font-bold capitalize sm:text-2xl">{maand.naam}</h2>
-          <p className="mt-0.5 text-xs text-habico-blue/75">Voorbeeldgegevens</p>
-        </div>
+        <h2 id="energie-maandtitel" className="min-w-0 flex-1 text-xl font-bold capitalize sm:text-2xl">{maand.naam}</h2>
         <button
           type="button"
           aria-label="Maandoverzicht sluiten"
