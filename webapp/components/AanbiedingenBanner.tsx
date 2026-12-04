@@ -16,7 +16,7 @@ const STORAGE_KEY = "habico-supermarkten";
 
 const standaard: Supermarkt[] = [
   { id: "ah", naam: "Albert Heijn", label: "Bonus", href: "https://www.ah.nl/bonus" },
-  { id: "jummo", naam: "Jumbo", label: "Aanbiedingen", href: "https://www.jumbo.com/aanbiedingen" },
+  { id: "jumbo", naam: "Jumbo", label: "Aanbiedingen", href: "https://www.jumbo.com/aanbiedingen" },
   { id: "lidl", naam: "Lidl", label: "Aanbiedingen", href: "https://www.lidl.nl/aanbiedingen" },
   { id: "plus", naam: "Plus", label: "Aanbiedingen", href: "https://www.plus.nl/aanbiedingen" },
 ];
