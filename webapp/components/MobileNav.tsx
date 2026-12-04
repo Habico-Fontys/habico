@@ -236,7 +236,7 @@ export default function MobileNav() {
                         setBewerken(false);
                         setGekozenSlot(null);
                       }}
-                      className="flex h-9 items-center gap-1.5 rounded-full bg-tangy-blue px-3 text-sm font-semibold text-white transition active:scale-95"
+                      className="flex h-9 items-center gap-1.5 rounded-full bg-tangy-blue px-3 text-white transition active:scale-95"
                     >
                       <Check size={16} aria-hidden="true" />
                       Klaar
@@ -246,7 +246,7 @@ export default function MobileNav() {
                   <button
                     type="button"
                     onClick={() => setBewerken(true)}
-                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-habico-soft-blue px-3 text-sm font-semibold text-habico-navy transition active:scale-95"
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-habico-soft-blue px-3 text-habico-navy transition active:scale-95"
                   >
                     <Pencil size={14} aria-hidden="true" />
                     Aanpassen

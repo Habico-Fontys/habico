@@ -56,7 +56,7 @@ export function MeldingFormulier({ huis, melder, kamer, contactBekend, onBewaar 
 
   return (
     <Card className="min-w-0">
-      <h2 className="text-dashboard-ink flex items-center gap-2 text-base font-bold">
+      <h2 className="text-dashboard-ink flex items-center gap-2 onderdeelkop">
         <MessageSquareText size={19} aria-hidden="true" /> Probleem melden
       </h2>
       <p className="text-habico-blue/75 mt-2 text-sm">Beschrijf het probleem. Je melding wordt opgeslagen in deze browser en klaargezet in WhatsApp. Tik daar op Verzenden.</p>
@@ -65,9 +65,9 @@ export function MeldingFormulier({ huis, melder, kamer, contactBekend, onBewaar 
       </p>
       <form className="mt-4 grid gap-4" onSubmit={meld}>
         <Input required label="Onderwerp" name="onderwerp" maxLength={MAX_ONDERWERP} placeholder="Bijvoorbeeld: lekkage in de keuken" />
-        <label className="text-dashboard-ink grid gap-2 text-sm font-semibold">
+        <label className="text-dashboard-ink grid gap-2">
           Omschrijving
-          <textarea required name="omschrijving" maxLength={MAX_OMSCHRIJVING} rows={4} className="border-habico-grey bg-habico-white text-habico-navy-dark focus:border-tangy-blue focus:ring-tangy-blue/10 w-full rounded-xl border px-4 py-3 text-sm font-normal focus:ring-4 focus:outline-none" />
+          <textarea required name="omschrijving" maxLength={MAX_OMSCHRIJVING} rows={4} className="border-habico-grey bg-habico-white text-habico-navy-dark focus:border-tangy-blue focus:ring-tangy-blue/10 w-full rounded-xl border px-4 py-3 focus:ring-4 focus:outline-none" />
         </label>
         {!contactBekend && <p className="text-habico-blue/75 text-sm">Sla eerst de <a href="#huisbaas" className="underline">contactgegevens van de huisbaas</a> op.</p>}
         <Button type="submit" disabled={!contactBekend || !melder} className="w-fit motion-reduce:transition-none">Melding maken en WhatsApp openen</Button>

@@ -20,7 +20,7 @@ export const viewport: Viewport = { viewportFit: 'cover' };
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="nl" className={`${poppins.variable} h-full antialiased`}>
-      <body className="font-poppins min-h-full">
+      <body className="min-h-full">
         <LocalizationProvider>{children}</LocalizationProvider>
       </body>
     </html>

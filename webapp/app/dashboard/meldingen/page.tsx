@@ -15,10 +15,10 @@ export default function MeldingenPagina() {
   return (
     <main className="mx-auto grid max-w-[1480px] gap-5 px-4 py-8 sm:px-7 lg:px-10">
       <header>
-        <h1 className="text-dashboard-ink text-3xl font-extrabold">
+        <h1 className="text-dashboard-ink paginakop">
           Meldingen<span className="text-habico-orange">.</span>
         </h1>
-        <p className="text-habico-blue/75 mt-2 text-sm">{huis.name}</p>
+        <p className="text-habico-blue/75 mt-2 introductietekst">{huis.name}</p>
       </header>
       <MeldingenVoorHuis key={huis.id} huis={huis} />
     </main>

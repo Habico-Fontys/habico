@@ -145,7 +145,7 @@ export function Sidebar() {
             aria-current={huisgenotenPaginaActief ? 'page' : undefined}
             tabIndex={huisOpen ? 0 : -1}
             title="Huisgenoten"
-            className={`flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold transition-colors ${
+            className={`flex min-h-9 items-center rounded-lg px-2 text-sm font-semibold transition-colors ${
               collapsed ? 'justify-center gap-0 md:px-0' : 'gap-2'
             } ${
               huisgenotenPaginaActief
@@ -178,7 +178,7 @@ export function Sidebar() {
             aria-current={pathname === '/dashboard/huisgenoten/wisselen' ? 'page' : undefined}
             tabIndex={huisOpen ? 0 : -1}
             title="Van huis wisselen"
-            className={`flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold transition-colors ${
+            className={`flex min-h-9 items-center rounded-lg px-2 text-sm font-semibold transition-colors ${
               collapsed ? 'justify-center gap-0 md:px-0' : 'gap-2'
             } ${
               pathname === '/dashboard/huisgenoten/wisselen'
@@ -212,7 +212,7 @@ export function Sidebar() {
             aria-current={meldingenActief ? 'page' : undefined}
             tabIndex={huisOpen ? 0 : -1}
             title="Meldingen"
-            className={`flex min-h-9 items-center rounded-lg px-2 text-xs font-semibold transition-colors ${
+            className={`flex min-h-9 items-center rounded-lg px-2 text-sm font-semibold transition-colors ${
               collapsed ? 'justify-center gap-0 md:px-0' : 'gap-2'
             } ${
               meldingenActief
@@ -260,7 +260,7 @@ export function Sidebar() {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               title={item.label}
-              className={`relative z-10 flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-xs font-semibold transition-colors md:min-h-12 md:text-sm ${
+              className={`relative z-10 flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors md:min-h-12 ${
                 collapsed ? 'md:justify-center md:gap-0 md:px-0' : ''
               } ${active ? 'sidebar-active text-tangy-blue' : 'text-habico-white/65 hover:bg-habico-white/[0.07] hover:text-habico-white'}`}
             >
@@ -305,35 +305,9 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div
-        className={`from-habico-blue to-tangy-blue relative mt-5 hidden overflow-hidden rounded-2xl bg-gradient-to-br p-4 transition-[max-height,opacity,margin,padding] duration-300 motion-reduce:transition-none md:block ${
-          collapsed
-            ? 'md:mt-0 md:max-h-0 md:p-0 md:opacity-0'
-            : 'md:mt-auto md:max-h-64 md:opacity-100'
-        }`}
-      >
-        <div
-          aria-hidden="true"
-          className="bg-habico-orange absolute -top-18 -left-12 size-40 rounded-full"
-        />
-        <div className="relative z-10">
-          <span className="bg-habico-white/15 text-habico-white grid size-8 place-items-center rounded-lg" margin-bottom="2">
-            ✳
-          </span>
-          <p className="mt-3 text-sm font-bold text-habico-white">Samen sterk.</p>
-          <p className="text-habico-white/70 mt-1 text-[11px] leading-relaxed">
-            Een fijn huis begint met kleine dingen samen doen.
-          </p>
-        </div> 
-      </div>
-
       {/* NIEUW: het oude blok met "AD" en "Marvin Verspeek" is vervangen door een
           link naar het profiel. Ingeklapt blijft alleen de avatar zichtbaar. */}
-      <div
-        className={`mt-4 hidden border-t border-[var(--line)] pt-4 md:block ${
-          collapsed ? 'md:mt-auto' : ''
-        }`}
-      >
+      <div className="hidden border-t border-[var(--line)] pt-4 md:mt-auto md:block">
         <SidebarProfielLink collapsed={collapsed} />
       </div>
     </aside>

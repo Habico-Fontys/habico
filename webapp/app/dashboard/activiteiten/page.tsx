@@ -23,7 +23,6 @@ import {
   type ActiviteitSoort,
   type AgendaActiviteit,
 } from './data';
-import { HUISNAAM } from '../huisgenoten/data';
 import { useVandaag } from '../_hooks/useVandaag';
 
 type ActivityView = 'Alles' | 'Mijn activiteiten' | 'Gezamenlijk';
@@ -51,7 +50,7 @@ const typeStyles: Record<ActiviteitSoort, string> = {
 };
 
 const button =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition duration-200 motion-reduce:transition-none';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 transition duration-200 motion-reduce:transition-none';
 
 function dateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -228,13 +227,10 @@ export default function ActivitiesPage() {
     <main className="relative isolate mx-auto min-h-[calc(100vh-76px)] max-w-[1480px] overflow-hidden px-4 py-8 sm:px-7 lg:px-10">
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-habico-orange-red text-[10px] font-extrabold tracking-[0.2em] uppercase">
-            {HUISNAAM.toUpperCase()} · SAMEN THUIS
-          </p>
-          <h1 className="text-habico-navy-dark mt-2 text-3xl font-extrabold">
+          <h1 className="text-habico-navy-dark paginakop">
             Activiteiten<span className="text-habico-orange">.</span>
           </h1>
-          <p className="text-habico-blue/65 mt-2 max-w-xl text-sm">
+          <p className="text-habico-blue/65 mt-2 max-w-xl introductietekst">
             Plan, meld en volg activiteiten voor jou en het hele huis.
           </p>
         </div>
@@ -250,7 +246,7 @@ export default function ActivitiesPage() {
             <p className="text-[10px] font-extrabold tracking-[0.16em] text-habico-orange-red uppercase">
               Vandaag en binnenkort
             </p>
-            <h2 id="activiteit-uitgelicht" className="mt-1 text-lg font-extrabold text-habico-navy-dark">
+            <h2 id="activiteit-uitgelicht" className="mt-1 text-habico-navy-dark onderdeelkop">
               Uitgelichte activiteiten
             </h2>
           </div>
@@ -287,7 +283,7 @@ export default function ActivitiesPage() {
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-4 text-[15px] font-extrabold leading-5 text-habico-navy-dark">
+                  <h3 className="mt-4 text-habico-navy-dark onderdeelkop">
                     {activity.title}
                   </h3>
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-semibold text-habico-blue/60">
@@ -323,7 +319,7 @@ export default function ActivitiesPage() {
               type="button"
               aria-pressed={view === item}
               onClick={() => setView(item)}
-              className={`dashboard-filter-button min-h-10 rounded-full border px-4 text-xs font-bold transition ${
+              className={`dashboard-filter-button min-h-10 rounded-full border px-4 transition ${
                 view === item
                   ? 'border-habico-navy-dark bg-habico-navy-dark text-habico-white'
                   : 'border-habico-grey/80 bg-habico-white text-habico-blue/70 hover:border-tangy-blue hover:text-tangy-blue'
@@ -345,7 +341,7 @@ export default function ActivitiesPage() {
             type="button"
             aria-pressed={filter === item}
             onClick={() => setFilter(item)}
-            className={`dashboard-filter-button inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
+            className={`dashboard-filter-button inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3 transition ${
               filter === item
                 ? 'border-tangy-blue bg-habico-soft-blue text-tangy-blue'
                 : 'border-habico-grey/80 bg-habico-white text-habico-blue/60 hover:border-tangy-blue'
@@ -367,8 +363,8 @@ export default function ActivitiesPage() {
               <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
-          <h2 className="text-habico-navy-dark text-sm font-extrabold capitalize sm:text-lg">{weekTitle(week, locale)}</h2>
-          <button type="button" onClick={() => setWeekOffset(0)} className="min-h-9 rounded-lg border border-habico-grey/80 px-3 text-xs font-bold text-habico-navy hover:border-tangy-blue">
+          <h2 className="text-habico-navy-dark capitalize onderdeelkop">{weekTitle(week, locale)}</h2>
+          <button type="button" onClick={() => setWeekOffset(0)} className="min-h-9 rounded-lg border border-habico-grey/80 px-3 text-habico-navy hover:border-tangy-blue">
             Vandaag
           </button>
         </header>
@@ -401,7 +397,7 @@ export default function ActivitiesPage() {
                         className="group w-full rounded-2xl border border-habico-grey/70 bg-habico-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-tangy-blue/30 hover:shadow-md motion-reduce:translate-y-0"
                       >
                         <span className={`inline-flex rounded-full px-2 py-1 text-[9px] font-bold ${typeStyles[activity.type]}`}>{activity.type}</span>
-                        <h3 className="mt-2 text-[12px] font-extrabold leading-[1.35] text-habico-navy-dark">{activity.title}</h3>
+                        <h3 className="mt-2 text-habico-navy-dark compacte-kop">{activity.title}</h3>
                         <p className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-habico-blue/65">
                           <Clock3 size={12} aria-hidden="true" /> {activityTime(activity)}
                         </p>
@@ -410,7 +406,7 @@ export default function ActivitiesPage() {
                       </button>
                     ))}
                     {dayActivities.length === 0 && (
-                      <button type="button" onClick={() => openForm(key)} className="flex min-h-[90px] w-full items-center justify-center rounded-2xl border border-dashed border-habico-grey/70 text-[10px] font-semibold text-habico-blue/35 hover:border-tangy-blue/50 hover:text-tangy-blue">
+                      <button type="button" onClick={() => openForm(key)} className="flex min-h-[90px] w-full items-center justify-center rounded-2xl border border-dashed border-habico-grey/70 text-habico-blue/35 hover:border-tangy-blue/50 hover:text-tangy-blue">
                         <Plus size={16} aria-hidden="true" /> Toevoegen
                       </button>
                     )}
@@ -435,36 +431,36 @@ export default function ActivitiesPage() {
             <div className="mb-6 flex items-start justify-between">
               <div>
                 <p className="text-[10px] font-extrabold tracking-[0.15em] text-habico-orange-red uppercase">Nieuwe activiteit</p>
-                <h2 className="mt-1 text-xl font-extrabold text-habico-navy-dark">Wat gaan we doen?</h2>
+                <h2 className="mt-1 text-habico-navy-dark onderdeelkop">Wat gaan we doen?</h2>
               </div>
               <button type="button" onClick={closeDialog} aria-label="Sluiten" className="grid size-9 place-items-center rounded-full text-habico-blue/55 hover:bg-habico-landing">
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-xs font-bold sm:col-span-2">
+              <label className="grid gap-1.5 sm:col-span-2">
                 Naam
                 <input required maxLength={70} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} className="min-h-11 rounded-xl border border-habico-grey/80 px-3 outline-none focus:border-tangy-blue" />
               </label>
-              <label className="grid gap-1.5 text-xs font-bold">
+              <label className="grid gap-1.5">
                 Soort
                 <select value={draft.type} onChange={(event) => setDraft({ ...draft, type: event.target.value as ActiviteitSoort })} className="min-h-11 rounded-xl border border-habico-grey/80 px-3 outline-none focus:border-tangy-blue">
                   {activityTypes.map((type) => <option key={type}>{type}</option>)}
                 </select>
               </label>
-              <label className="grid gap-1.5 text-xs font-bold">
+              <label className="grid gap-1.5">
                 Locatie
                 <input required maxLength={60} value={draft.location} onChange={(event) => setDraft({ ...draft, location: event.target.value })} className="min-h-11 rounded-xl border border-habico-grey/80 px-3 outline-none focus:border-tangy-blue" />
               </label>
-              <label className="grid gap-1.5 text-xs font-bold">
+              <label className="grid gap-1.5">
                 Datum
                 <input required type="date" min={today} value={draft.date} onChange={(event) => setDraft({ ...draft, date: event.target.value })} className="min-h-11 rounded-xl border border-habico-grey/80 px-3 outline-none focus:border-tangy-blue" />
               </label>
-              <label className="grid gap-1.5 text-xs font-bold">
+              <label className="grid gap-1.5">
                 Tijd
                 <input required type="time" value={draft.time} onChange={(event) => setDraft({ ...draft, time: event.target.value })} className="min-h-11 rounded-xl border border-habico-grey/80 px-3 outline-none focus:border-tangy-blue" />
               </label>
-              <label className="grid gap-1.5 text-xs font-bold">
+              <label className="grid gap-1.5">
                 Eindtijd
                 <input
                   required
@@ -475,15 +471,15 @@ export default function ActivitiesPage() {
                   className="min-h-11 rounded-xl border border-habico-grey/80 px-3 outline-none focus:border-tangy-blue"
                 />
               </label>
-              <label className="grid gap-1.5 text-xs font-bold sm:col-span-2">
+              <label className="grid gap-1.5 sm:col-span-2">
                 Extra informatie
                 <textarea rows={3} maxLength={180} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} className="rounded-xl border border-habico-grey/80 px-3 py-2.5 outline-none focus:border-tangy-blue" />
               </label>
-              <label className="flex items-center gap-2 text-xs font-semibold">
+              <label className="flex items-center gap-2">
                 <input type="checkbox" checked={draft.reminder} onChange={(event) => setDraft({ ...draft, reminder: event.target.checked })} className="size-4 accent-tangy-blue" />
                 Herinnering
               </label>
-              <label className="flex items-center gap-2 text-xs font-semibold">
+              <label className="flex items-center gap-2">
                 <input type="checkbox" checked={draft.noiseNotice} onChange={(event) => setDraft({ ...draft, noiseNotice: event.target.checked })} className="size-4 accent-habico-orange" />
                 Geluidsmelding
               </label>
@@ -499,7 +495,7 @@ export default function ActivitiesPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${typeStyles[selected.type]}`}>{selected.type}</span>
-                <h2 className="mt-3 text-xl font-extrabold text-habico-navy-dark">{selected.title}</h2>
+                <h2 className="mt-3 text-habico-navy-dark onderdeelkop">{selected.title}</h2>
               </div>
               <button type="button" onClick={closeDialog} aria-label="Sluiten" className="grid size-9 place-items-center rounded-full text-habico-blue/55 hover:bg-habico-landing">
                 <X size={18} aria-hidden="true" />

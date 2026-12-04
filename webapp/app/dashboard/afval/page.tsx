@@ -44,9 +44,9 @@ const BEWONERS = ["Marvin", "Mila", "Jonas", "Sophie", "Emma", "Daan"];
 const SOORTEN: Afvalsoort[] = ["Restafval", "GFT", "PMD", "Papier"];
 const OPSLAG = "habico-afval-v1";
 const knop =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D38FF] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D38FF] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 const invoer =
-  "mt-2 min-h-12 w-full min-w-0 rounded-xl border border-[#e3e2e0] bg-white px-3 py-2 text-sm outline-none focus:border-[#1D38FF] focus:ring-2 focus:ring-[#1D38FF]/15";
+  "mt-2 min-h-12 w-full min-w-0 rounded-xl border border-[#e3e2e0] bg-white px-3 py-2 outline-none focus:border-[#1D38FF] focus:ring-2 focus:ring-[#1D38FF]/15";
 
 // ---------- 3. Datumhelpers ----------
 function datumSleutel(datum: Date) {
@@ -337,13 +337,13 @@ export default function AfvalPage() {
 
   // ---------- 7. De zichtbare pagina ----------
   return (
-    <main className="mx-auto w-full max-w-[1500px] p-4 font-poppins text-[#032747] sm:p-6 lg:p-10">
+    <main className="mx-auto w-full max-w-[1500px] p-4 text-[#032747] sm:p-6 lg:p-10">
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="paginakop">
             Afval<span className="text-[#FD7702]">.</span>
           </h1>
-          <p className="mt-2 text-sm leading-6 text-[#6687b0]">
+          <p className="mt-2 text-[#6687b0] introductietekst">
             De juiste bak. Op het juiste moment.
           </p>
         </div>
@@ -380,7 +380,7 @@ export default function AfvalPage() {
           </div>
           {volgende ? (
             <>
-              <h2 className="relative mt-6 text-3xl font-bold text-white sm:text-4xl">
+              <h2 className="relative mt-6 text-white onderdeelkop">
                 {volgende.soort}
               </h2>
               <p className="relative mt-3 text-lg font-medium text-white">
@@ -408,7 +408,7 @@ export default function AfvalPage() {
             </>
           ) : (
             <div className="my-auto py-8">
-              <h2 className="text-2xl font-bold text-white">
+              <h2 className="text-white onderdeelkop">
                 {geladen ? "Nog niets gepland" : "Planning laden…"}
               </h2>
               <p className="mt-3 text-sm text-white/80">
@@ -424,7 +424,7 @@ export default function AfvalPage() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#6687b0]">
                 {sensor.soort}
               </p>
-              <h2 className="mt-1 text-xl font-semibold">Jullie buitencontainer</h2>
+              <h2 className="mt-1 onderdeelkop">Jullie buitencontainer</h2>
             </div>
             <div className="flex gap-2">
               <button
@@ -495,7 +495,7 @@ export default function AfvalPage() {
           </div>
           <button
             onClick={() => setVenster("sensor")}
-            className="flex min-h-8 items-center justify-center gap-2 text-xs text-[#6687b0] transition hover:text-[#1D38FF]"
+            className="flex min-h-8 items-center justify-center gap-2 text-[#6687b0] transition hover:text-[#1D38FF]"
           >
             <Radio size={13} />
             Laatst actief {laatstActief}
@@ -508,13 +508,13 @@ export default function AfvalPage() {
           <p className="text-[10px] uppercase tracking-[0.16em] text-[#6687b0]">
             Samen vooruitplannen
           </p>
-          <h2 className="mt-2 text-xl font-semibold">Ophaalmoment toevoegen</h2>
+          <h2 className="mt-2 onderdeelkop">Ophaalmoment toevoegen</h2>
           <p className="mt-2 text-sm leading-6 text-[#6687b0]">
             Spreek af welke bak naar buiten gaat en wie dat regelt.
           </p>
           <form onSubmit={momentToevoegen} className="mt-6 flex flex-1 flex-col gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-medium">
+              <label>
                 Welke bak?
                 <select
                   value={soort}
@@ -526,7 +526,7 @@ export default function AfvalPage() {
                   ))}
                 </select>
               </label>
-              <label className="text-sm font-medium">
+              <label>
                 Wie zet hem buiten?
                 <select
                   value={bewoner}
@@ -538,7 +538,7 @@ export default function AfvalPage() {
                   ))}
                 </select>
               </label>
-              <label className="text-sm font-medium">
+              <label>
                 Ophaaldatum
                 <input
                   type="date"
@@ -549,7 +549,7 @@ export default function AfvalPage() {
                   className={invoer}
                 />
               </label>
-              <label className="text-sm font-medium">
+              <label>
                 Buiten vóór
                 <input
                   type="time"
@@ -582,7 +582,7 @@ export default function AfvalPage() {
               <p className="text-[10px] uppercase tracking-[0.16em] text-[#6687b0]">
                 Goed geregeld
               </p>
-              <h2 className="mt-2 text-xl font-semibold">Ophaalkalender</h2>
+              <h2 className="mt-2 onderdeelkop">Ophaalkalender</h2>
             </div>
             <CalendarDays size={22} className="text-[#1D38FF]" />
           </div>
@@ -615,7 +615,7 @@ export default function AfvalPage() {
         className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-3xl border border-[#e3e2e0] bg-[#fcfaf7] p-6 text-[#032747] shadow-xl backdrop:bg-[#032747]/35 backdrop:backdrop-blur-sm sm:p-8"
       >
         <div className="mb-6 flex items-center justify-between gap-4">
-          <h2 id="afval-venster-titel" className="text-xl font-bold">
+          <h2 id="afval-venster-titel" className="onderdeelkop">
             {venster === "kalender"
               ? "Volledige ophaalkalender"
               : venster === "sensor"
@@ -684,7 +684,7 @@ export default function AfvalPage() {
 
         {venster === "probleem" && (
           <form onSubmit={probleemOpslaan} className="space-y-4">
-            <label className="block text-sm font-medium">
+            <label className="block">
               Wat is er aan de hand?
               <select
                 className={invoer}
@@ -701,7 +701,7 @@ export default function AfvalPage() {
                 ))}
               </select>
             </label>
-            <label className="block text-sm font-medium">
+            <label className="block">
               Toelichting
               <textarea
                 required
@@ -723,7 +723,7 @@ export default function AfvalPage() {
             </button>
             {gegevens.problemen.length > 0 && (
               <div className="border-t border-[#e3e2e0] pt-4">
-                <h3 className="mb-3 text-sm font-semibold">Eerder opgeslagen</h3>
+                <h3 className="mb-3 compacte-kop">Eerder opgeslagen</h3>
                 {[...gegevens.problemen]
                   .reverse()
                   .slice(0, 3)

@@ -106,13 +106,10 @@ export default function SwitchHousePage() {
   return (
     <main className="mx-auto min-h-[calc(100vh-76px)] max-w-[1480px] px-4 py-8 sm:px-7 lg:px-10">
       <div className="mb-7">
-        <p className="text-habico-orange-red text-[10px] font-extrabold tracking-[0.2em] uppercase">
-          BEWONERS · HUIS WISSELEN
-        </p>
-        <h1 className="text-habico-navy-dark mt-2 text-3xl font-extrabold">
+        <h1 className="text-habico-navy-dark paginakop">
           Sluit aan bij een huis<span className="text-habico-orange">.</span>
         </h1>
-        <p className="text-habico-blue/65 mt-2 max-w-2xl text-sm">
+        <p className="text-habico-blue/65 mt-2 max-w-2xl introductietekst">
           Vul de unieke huiscode in die je van de bewoners of beheerder hebt gekregen.
         </p>
       </div>
@@ -122,14 +119,14 @@ export default function SwitchHousePage() {
           <p className="text-tangy-blue text-[10px] font-bold tracking-[0.15em] uppercase">
             Jouw huidige huis
           </p>
-          <h2 className="text-habico-navy-dark mt-2 text-xl font-extrabold">{currentHouse.name}</h2>
+          <h2 className="text-habico-navy-dark mt-2 onderdeelkop">{currentHouse.name}</h2>
           <p className="text-habico-blue/65 mt-1 text-xs">
             {currentHouse.city} · {currentHouse.members} bewoners
           </p>
           <div className="mt-4">
             <Button
               variant="secondary"
-              className="min-h-10 rounded-lg px-3 text-xs"
+              className="min-h-10 rounded-lg px-3"
               aria-expanded={showCurrentCode}
               onClick={() => setShowCurrentCode((visible) => !visible)}
             >
@@ -144,7 +141,7 @@ export default function SwitchHousePage() {
                 <p className="text-habico-blue/55 text-[10px] font-semibold">
                   Deel deze code met nieuwe bewoners
                 </p>
-                <p className="text-tangy-blue mt-1 font-mono text-sm font-bold tracking-wider">
+                <p className="text-tangy-blue mt-1 text-sm font-bold tracking-wider">
                   {currentHouse.code}
                 </p>
               </div>
@@ -173,7 +170,7 @@ export default function SwitchHousePage() {
                 <p className="text-habico-blue/55 text-[10px] font-bold tracking-[0.15em] uppercase">
                   Unieke toegang
                 </p>
-                <h2 id="join-house" className="text-habico-navy-dark mt-1 text-lg font-bold">
+                <h2 id="join-house" className="text-habico-navy-dark mt-1 onderdeelkop">
                   Gebruik een huiscode
                 </h2>
                 <p className="text-habico-blue/65 mt-1 text-xs leading-relaxed">
@@ -183,7 +180,7 @@ export default function SwitchHousePage() {
             </div>
 
             <form className="mt-6 grid gap-3" onSubmit={findHouse}>
-              <label className="text-habico-navy-dark grid gap-1.5 text-xs font-semibold">
+              <label className="text-habico-navy-dark grid gap-1.5">
                 Huiscode
                 <input
                   required
@@ -195,14 +192,14 @@ export default function SwitchHousePage() {
                     setFeedback('');
                   }}
                   placeholder="Bijv. CANAL-7K2P"
-                  className="border-habico-grey/80 bg-habico-white text-habico-navy-dark placeholder:text-habico-blue/40 focus:border-tangy-blue min-h-12 rounded-xl border px-3 font-mono text-sm tracking-wider uppercase outline-none"
+                  className="border-habico-grey/80 bg-habico-white text-habico-navy-dark placeholder:text-habico-blue/40 focus:border-tangy-blue min-h-12 rounded-xl border px-3 tracking-wider uppercase outline-none"
                 />
               </label>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-habico-blue/50 text-[11px]">
                   De code is hoofdletterongevoelig.
                 </p>
-                <Button type="submit" className="min-h-10 rounded-lg px-4 text-xs">
+                <Button type="submit" className="min-h-10 rounded-lg px-4">
                   Code controleren
                 </Button>
               </div>
@@ -221,7 +218,7 @@ export default function SwitchHousePage() {
                   </div>
                   <Button
                     variant="secondary"
-                    className="min-h-9 rounded-lg px-3 text-xs"
+                    className="min-h-9 rounded-lg px-3"
                     aria-expanded={showTestCodes}
                     onClick={() => setShowTestCodes((visible) => !visible)}
                   >
@@ -236,7 +233,7 @@ export default function SwitchHousePage() {
                         className="flex items-center justify-between gap-3 text-xs"
                       >
                         <span className="text-orange-800/80">{house.name}</span>
-                        <code className="rounded bg-white/80 px-2 py-1 font-mono font-bold tracking-wider text-orange-800">
+                        <code className="rounded bg-white/80 px-2 py-1 font-bold tracking-wider text-orange-800">
                           {house.code}
                         </code>
                       </div>
@@ -259,12 +256,12 @@ export default function SwitchHousePage() {
                 </p>
                 <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <h3 className="text-habico-navy-dark font-bold">{foundHouse.name}</h3>
+                    <h3 className="text-habico-navy-dark onderdeelkop">{foundHouse.name}</h3>
                     <p className="text-habico-blue/60 mt-0.5 text-xs">
                       {foundHouse.city} · {foundHouse.members} bewoners
                     </p>
                   </div>
-                  <Button onClick={joinHouse} className="min-h-10 rounded-lg px-4 text-xs">
+                  <Button onClick={joinHouse} className="min-h-10 rounded-lg px-4">
                     Dit huis joinen
                   </Button>
                 </div>

@@ -41,7 +41,7 @@ const columns: Column<ActivityRow>[] = [
   {
     key: 'id',
     heading: 'Referentie',
-    render: (row) => <span className="text-habico-blue/55 font-mono text-[11px]">{row.id}</span>,
+    render: (row) => <span className="text-habico-blue/55 text-[11px]">{row.id}</span>,
   },
 ];
 

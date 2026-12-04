@@ -1,8 +1,8 @@
 export const periodes = ['Week', 'Maand', 'Jaar'] as const;
 export type Periode = (typeof periodes)[number];
 
-export type Verbruik = { stroom: number | null; gas: number | null };
-export type Dagmeting = Verbruik & { datum: string };
+export type Energiekosten = { stroom: number | null; gas: number | null };
+export type Dagkosten = Energiekosten & { datum: string };
 export type Vak = { begin: string; einde: string; label: string };
 
 const datumformatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' });
@@ -14,6 +14,8 @@ const weekdag = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', timeZone: '
 export const woningDatum = (datum: Date) => datumformatter.format(datum);
 const sleutel = (datum: Date) => datum.toISOString().slice(0, 10);
 const kalenderdatum = (datum: string) => new Date(`${datum}T00:00:00Z`);
+
+export const formatteerMaand = (datum: string) => maand.format(kalenderdatum(datum));
 
 export function verschuifDatum(datum: string, dagen: number) {
   const waarde = kalenderdatum(datum);
@@ -60,7 +62,7 @@ export function energiePeriode(vandaag: string, periode: Periode, terug: number)
   if (periode === 'Maand') {
     return {
       begin, einde,
-      titel: maand.format(datum),
+      titel: formatteerMaand(begin),
       vakken: maakVakken(begin, einde, 7, (dag) => {
         const laatsteDag = verschuifDatum(dag, 6);
         return `${Number(dag.slice(8))}–${Number((laatsteDag < einde ? laatsteDag : verschuifDatum(einde, -1)).slice(8))}`;
@@ -76,17 +78,17 @@ export function energiePeriode(vandaag: string, periode: Periode, terug: number)
   };
 }
 
-export function telVerbruik(dagen: Dagmeting[], soort: keyof Verbruik) {
+export function telKosten(dagen: Dagkosten[], soort: keyof Energiekosten) {
   const waarden = dagen.flatMap((dag) => dag[soort] === null ? [] : [dag[soort]]);
   return {
     aantalDagen: waarden.length,
-    totaal: waarden.length === 0 ? null : waarden.reduce((som, waarde) => som + waarde, 0),
+    totaal: waarden.length === 0 ? null : waarden.reduce((centen, bedrag) => centen + Math.round(bedrag * 100), 0) / 100,
   };
 }
 
-export function verbruikPerVak(dagen: Dagmeting[], vakken: Vak[], soort: keyof Verbruik) {
+export function kostenPerVak(dagen: Dagkosten[], vakken: Vak[], soort: keyof Energiekosten) {
   return vakken.map((vak) => ({
     ...vak,
-    ...telVerbruik(dagen.filter(({ datum }) => datum >= vak.begin && datum < vak.einde), soort),
+    ...telKosten(dagen.filter(({ datum }) => datum >= vak.begin && datum < vak.einde), soort),
   }));
 }

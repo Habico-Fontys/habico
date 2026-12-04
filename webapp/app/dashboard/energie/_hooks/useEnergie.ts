@@ -3,26 +3,27 @@
 import { useState } from 'react';
 import { useVandaag } from '@/app/dashboard/_hooks/useVandaag';
 import { voorbeeldEnergie } from '../data';
-import { energiePeriode, woningDatum, type Periode } from '../_lib/energie';
+import { energiePeriode, woningDatum } from '../_lib/energie';
+import { maakJaaroverzicht, vorigeMaandBegin } from '../_lib/maandoverzicht';
 
 export function useEnergie(huisId: string) {
-  const [periode, setPeriode] = useState<Periode>('Week');
   const [terug, setTerug] = useState(0);
   const vandaag = useVandaag();
   const datum = vandaag && woningDatum(vandaag);
-  const bereik = datum && energiePeriode(datum, periode, terug);
+  const bereik = datum && energiePeriode(datum, 'Jaar', terug);
+  const gegevens = bereik && datum
+    ? voorbeeldEnergie(huisId, vorigeMaandBegin(bereik.begin), bereik.einde, datum)
+    : null;
 
   return {
-    periode, terug, bereik,
+    terug,
+    overzicht: bereik && gegevens ? {
+      ...maakJaaroverzicht(gegevens.dagen, bereik.vakken),
+      jaar: bereik.titel,
+      graden: gegevens.graden,
+    } : null,
     verschuif(stap: number) {
       setTerug((huidig) => Math.max(0, huidig + stap));
     },
-    selecteerPeriode(nieuw: Periode) {
-      setPeriode(nieuw);
-      setTerug(0);
-    },
-    metingen: bereik && datum
-      ? voorbeeldEnergie(huisId, bereik.begin, bereik.einde, datum)
-      : null,
   };
 }

@@ -17,7 +17,7 @@ import {
 
 const kaart = "rounded-3xl border border-[var(--line)] bg-habico-white p-4 sm:p-6";
 const invoer =
-  "w-full rounded-xl border border-habico-grey bg-white p-3 text-base text-[var(--ink)] focus:border-tangy-blue focus:outline-none";
+  "w-full rounded-xl border border-habico-grey bg-white p-3 text-[var(--ink)] focus:border-tangy-blue focus:outline-none";
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-habico-navy-dark";
 
@@ -25,15 +25,12 @@ export default function ProfielPage() {
   const { profiel, geladen } = useProfiel();
 
   return (
-    <main className="mx-auto max-w-4xl p-4 font-poppins text-[var(--ink)] sm:p-6 lg:p-10">
+    <main className="mx-auto max-w-4xl p-4 text-[var(--ink)] sm:p-6 lg:p-10">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-fire-orange">
-          Maple House · Jouw profiel
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-habico-navy sm:text-4xl">
+        <h1 className="text-habico-navy paginakop">
           Profiel<span className="text-fire-orange">.</span>
         </h1>
-        <p className="mt-1 text-habico-blue/70">
+        <p className="mt-1 text-habico-blue/70 introductietekst">
           Zo zien je huisgenoten jou in de app.
         </p>
       </header>
@@ -58,7 +55,7 @@ function Veld({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1 block text-sm font-semibold text-habico-navy">
+      <label htmlFor={htmlFor} className="mb-1 block text-habico-navy">
         {label}
       </label>
       {children}
@@ -162,7 +159,7 @@ function ProfielFormulier({ profiel }: { profiel: Profiel }) {
             type="button"
             onClick={() => bestandRef.current?.click()}
             disabled={fotoBezig}
-            className={`flex min-h-11 items-center gap-2 rounded-xl bg-tangy-blue px-4 font-semibold text-white transition hover:bg-habico-navy disabled:opacity-60 ${focus}`}
+            className={`flex min-h-11 items-center gap-2 rounded-xl bg-tangy-blue px-4 text-white transition hover:bg-habico-navy disabled:opacity-60 ${focus}`}
           >
             <Camera size={18} aria-hidden="true" />
             {fotoBezig ? "Bezig…" : concept.foto ? "Andere foto" : "Foto kiezen"}
@@ -172,7 +169,7 @@ function ProfielFormulier({ profiel }: { profiel: Profiel }) {
             <button
               type="button"
               onClick={() => wijzig("foto", null)}
-              className={`flex min-h-11 items-center gap-2 rounded-xl border border-habico-grey bg-white px-4 font-semibold text-habico-navy transition hover:border-habico-orange-red hover:text-habico-orange-red ${focus}`}
+              className={`flex min-h-11 items-center gap-2 rounded-xl border border-habico-grey bg-white px-4 text-habico-navy transition hover:border-habico-orange-red hover:text-habico-orange-red ${focus}`}
             >
               <Trash2 size={18} aria-hidden="true" />
               Verwijderen
@@ -187,7 +184,7 @@ function ProfielFormulier({ profiel }: { profiel: Profiel }) {
 
       {/* Rechts: gegevens */}
       <section className={`${kaart} space-y-4`}>
-        <h2 className="text-xl font-medium text-habico-navy">Over jou</h2>
+        <h2 className="text-habico-navy onderdeelkop">Over jou</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Veld label="Voornaam" htmlFor="voornaam">
@@ -268,7 +265,7 @@ function ProfielFormulier({ profiel }: { profiel: Profiel }) {
           <button
             type="submit"
             disabled={!gewijzigd || fotoBezig}
-            className={`flex min-h-11 items-center gap-2 rounded-xl bg-tangy-blue px-5 font-semibold text-white transition hover:bg-habico-navy disabled:cursor-not-allowed disabled:opacity-50 ${focus}`}
+            className={`flex min-h-11 items-center gap-2 rounded-xl bg-tangy-blue px-5 text-white transition hover:bg-habico-navy disabled:cursor-not-allowed disabled:opacity-50 ${focus}`}
           >
             <Check size={18} aria-hidden="true" />
             Opslaan
@@ -277,7 +274,7 @@ function ProfielFormulier({ profiel }: { profiel: Profiel }) {
             type="button"
             onClick={ongedaanMaken}
             disabled={!gewijzigd}
-            className={`min-h-11 rounded-xl border border-habico-grey bg-white px-5 font-semibold text-habico-navy transition disabled:cursor-not-allowed disabled:opacity-50 ${focus}`}
+            className={`min-h-11 rounded-xl border border-habico-grey bg-white px-5 text-habico-navy transition disabled:cursor-not-allowed disabled:opacity-50 ${focus}`}
           >
             Ongedaan maken
           </button>

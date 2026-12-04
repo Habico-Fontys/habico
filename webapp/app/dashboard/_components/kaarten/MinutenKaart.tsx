@@ -27,7 +27,7 @@ export function MinutenKaart({
       className="minuten-kaart min-h-[265px] bg-dashboard-dark text-white"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-white">Samen een schoon huis</h2>
+        <h2 className="text-white onderdeelkop">Samen een schoon huis</h2>
         <Pijl donker />
       </div>
       <div className="mt-3 flex items-baseline gap-2">

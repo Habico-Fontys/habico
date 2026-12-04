@@ -26,7 +26,7 @@ export function DashboardChart() {
           <p className="text-habico-blue/55 text-xs font-normal tracking-[0.12em] uppercase">
             Huis in balans
           </p>
-          <h2 className="text-habico-navy-dark mt-1 text-lg font-normal">
+          <h2 className="text-habico-navy-dark mt-1 onderdeelkop">
             Activiteit deze week
           </h2>
         </div>

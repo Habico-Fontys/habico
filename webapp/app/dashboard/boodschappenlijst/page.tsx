@@ -19,7 +19,6 @@ import {
   BOODSCHAPPEN_OPSLAG,
   isBoodschappenData,
 } from "./data";
-import { HUISNAAM } from "../huisgenoten/data";
 
 type Sectie = "lijst" | "budget" | "inleg" | "aanbiedingen";
 
@@ -192,24 +191,21 @@ export default function BoodschappenlijstPage() {
 
   // ---------- Weergave ----------
   return (
-    <main className="mx-auto max-w-6xl p-4 font-poppins text-[var(--ink)] sm:p-6 lg:p-10">
+    <main className="mx-auto max-w-6xl p-4 text-[var(--ink)] sm:p-6 lg:p-10">
       {/* Kop van de pagina */}
       <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-fire-orange">
-            {HUISNAAM} · Samen thuis
-          </p>
-          <h1 className="mt-2 text-3xl font-bold text-habico-navy sm:text-4xl">
+          <h1 className="text-habico-navy paginakop">
             Boodschappen<span className="text-fire-orange">.</span>
           </h1>
-          <p className="mt-1 text-sm text-habico-blue/70 sm:text-base">
+          <p className="mt-1 text-habico-blue/70 introductietekst">
             Alleen wat we samen gebruiken. Samen geregeld.
           </p>
         </div>
 
         <button
           onClick={() => setToonFormulier(!toonFormulier)}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-tangy-blue px-5 py-3 font-semibold text-white transition hover:bg-habico-navy sm:w-auto"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-tangy-blue px-5 py-3 text-white transition hover:bg-habico-navy sm:w-auto"
         >
           {toonFormulier ? <X size={18} /> : <Plus size={18} />}
           {toonFormulier ? "Sluiten" : "Product toevoegen"}
@@ -329,7 +325,7 @@ export default function BoodschappenlijstPage() {
             />
             <button
               type="submit"
-              className="rounded-xl bg-habico-orange px-5 py-3 font-semibold text-white transition hover:bg-habico-orange-red sm:col-span-2"
+              className="rounded-xl bg-habico-orange px-5 py-3 text-white transition hover:bg-habico-orange-red sm:col-span-2"
             >
               Toevoegen aan de lijst
             </button>
@@ -354,7 +350,7 @@ export default function BoodschappenlijstPage() {
               <p className="text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
                 Voor het hele huis
               </p>
-              <h2 className="mt-1 text-xl font-medium text-habico-navy">
+              <h2 className="mt-1 text-habico-navy onderdeelkop">
                 Gezamenlijke boodschappenlijst
               </h2>
             </div>
@@ -479,7 +475,7 @@ export default function BoodschappenlijstPage() {
             } sm:block`}
           >
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-xl font-medium text-habico-navy">
+              <h2 className="text-habico-navy onderdeelkop">
                 Maandelijkse inleg
               </h2>
               <span className="rounded-full bg-habico-grey/50 px-3 py-1 text-xs font-semibold text-habico-navy">
@@ -491,7 +487,7 @@ export default function BoodschappenlijstPage() {
             </p>
 
             {/* Alleen voor testen, verwijder dit zodra je kunt inloggen */}
-            <label className="mt-3 block text-xs text-[var(--muted)]">
+            <label className="mt-3 block text-[var(--muted)]">
               Testen als:{" "}
               <select
                 value={huidigeGebruikerId}
@@ -530,7 +526,7 @@ export default function BoodschappenlijstPage() {
                     ) : isIk ? (
                       <button
                         onClick={() => inlegBetalen(b.id)}
-                        className="rounded-full bg-tangy-blue px-3 py-1 text-xs font-semibold text-white transition hover:bg-habico-navy"
+                        className="rounded-full bg-tangy-blue px-3 py-1 text-white transition hover:bg-habico-navy"
                       >
                         Ik heb betaald
                       </button>
@@ -546,7 +542,7 @@ export default function BoodschappenlijstPage() {
 
             {/* Bedrag wijzigen */}
             <div className="mt-2 border-t border-[var(--line)] pt-4">
-              <h3 className="mb-2 text-sm font-semibold text-habico-navy">
+              <h3 className="mb-2 text-habico-navy onderdeelkop">
                 Bedrag wijzigen
               </h3>
 
@@ -563,7 +559,7 @@ export default function BoodschappenlijstPage() {
                   />
                   <button
                     type="submit"
-                    className="rounded-xl bg-habico-orange px-3 py-2 text-sm font-semibold text-white transition hover:bg-habico-orange-red"
+                    className="rounded-xl bg-habico-orange px-3 py-2 text-white transition hover:bg-habico-orange-red"
                   >
                     Voorstel
                   </button>
@@ -595,13 +591,13 @@ export default function BoodschappenlijstPage() {
                     <div className="flex gap-2">
                       <button
                         onClick={goedkeuren}
-                        className="rounded-xl bg-[var(--green)] px-3 py-1 text-sm font-semibold text-white"
+                        className="rounded-xl bg-[var(--green)] px-3 py-1 text-white"
                       >
                         Goedkeuren
                       </button>
                       <button
                         onClick={afwijzen}
-                        className="rounded-xl bg-habico-orange-red px-3 py-1 text-sm font-semibold text-white"
+                        className="rounded-xl bg-habico-orange-red px-3 py-1 text-white"
                       >
                         Afwijzen
                       </button>

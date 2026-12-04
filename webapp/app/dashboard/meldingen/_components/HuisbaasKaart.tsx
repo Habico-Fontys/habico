@@ -45,7 +45,7 @@ export function HuisbaasKaart({ huisbaas, onBewaar }: Props) {
 
   return (
     <Card id="huisbaas" className="min-w-0">
-      <h2 className="text-dashboard-ink flex items-center gap-2 text-base font-bold">
+      <h2 className="text-dashboard-ink flex items-center gap-2 onderdeelkop">
         <Building2 size={19} aria-hidden="true" /> Huisbaas
       </h2>
       <form className="mt-4 grid gap-4" onSubmit={opslaan}>
