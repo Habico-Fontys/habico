@@ -275,7 +275,7 @@ module standoff() {
 module holder_outline_2d() {
     hull() {
         rounded_square(plate_size, plate_corner_radius);
-        translate([0, -plate_size / 2]) square([plate_size / 2, plate_size]);
+        translate([-plate_size / 2, 0]) square([plate_size, plate_size / 2]);
     }
 }
 
