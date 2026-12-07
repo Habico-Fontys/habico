@@ -1,8 +1,17 @@
 /* [Part] */
-part = "assembly"; // [print, holder, bridge, cell, assembly]
-variant = "slide"; // [click, slide]
+part = "assembly"; // [print, holders, holder, bridge, cell, bin, slide_in_holders, assembly]
 test_fit = false;
 test_cap_thickness = 1;
+test_base_thickness = 3;
+slide_demo_gap = 2;
+
+/* [Demo bin] */
+demo_bin_width = 100;
+demo_bin_depth = 100;
+demo_bin_height = 150;
+demo_bin_wall = 2;
+demo_bin_floor = 2;
+demo_bin_corner_radius = 4;
 
 /* [Load cell] */
 // The wire edge of the cell faces -y. Values marked "estimate" are not measured yet.
@@ -32,7 +41,11 @@ screw_mount = false;
 screw_plate_size = 55;
 holder_wall = 2;
 plate_corner_radius = 4;
-floor_thickness = 1.6;
+floor_thickness = test_fit ? test_base_thickness : 1.6;
+holder_link_width = 10;
+anti_tip_stop_width = 12;
+anti_tip_inset = 10;
+anti_tip_clearance = 1;
 lip_thickness = 0.8;
 lip_depth = 1;
 window_clearance = 1;
@@ -44,22 +57,10 @@ channel_bridge = false;
 channel_bridge_length = 3;
 tunnel_height = 3;
 cable_notch_reach = 7; // estimate, how far the sleeve and blob sit under the plate
-
-/* [Click features] */
-hook_flat_half_width = 5.056;
-hook_blend_radius = 4;
-nub_center_offset = 6;
-nub_width = 6;
-nub_tip_width = 5;
-nub_depth = 0.4;
-nub_chamfer = 0.2;
+cable_notch_depth = 1;
 
 /* [Screws] */
 head_recess = 0.6;
-click_screw_offset = 20.5;
-click_screw_hole_d = 4.5;
-click_screw_head_d = 8;
-click_countersink_angle = 82;
 slide_screw_offset = 21;
 slide_screw_hole_d = 3.4;
 slide_screw_head_d = 6.5;
@@ -73,23 +74,22 @@ center_clearance = 0.2;
 socket_lip_thickness = 1.8;
 socket_lip_depth = 1.5;
 pad_tongue_clearance = 1;
-bridge_plate_thickness = 6;
+bridge_plate_thickness = 10;
 bridge_corner_radius = 4;
 
 $fn = 96;
 eps = 0.01;
 
-is_slide = variant == "slide";
-play = is_slide ? slide_play : 0;
+play = slide_play;
 pocket_size = cell_size + 2 * play;
 pocket_radius = cell_corner_radius + play;
 lip_bottom = floor_thickness + cell_rim_thickness + play;
 plate_height = lip_bottom + lip_thickness;
 
-screw_offset = is_slide ? slide_screw_offset : click_screw_offset;
-screw_hole_d = is_slide ? slide_screw_hole_d : click_screw_hole_d;
-screw_head_d = is_slide ? slide_screw_head_d : click_screw_head_d;
-countersink_angle = is_slide ? slide_countersink_angle : click_countersink_angle;
+screw_offset = slide_screw_offset;
+screw_hole_d = slide_screw_hole_d;
+screw_head_d = slide_screw_head_d;
+countersink_angle = slide_countersink_angle;
 
 wire_edge_y = -cell_size / 2;
 frame_inner_x = cell_size / 2 - frame_width;
@@ -106,37 +106,115 @@ pad_y0 = tongue_tip_y + pad_tongue_clearance;
 
 plate_size = screw_mount ? screw_plate_size : pocket_size + 2 * holder_wall;
 cell_pitch = plate_size + module_gap;
+cell_positions = [
+    [-cell_pitch / 2, -cell_pitch / 2],
+    [cell_pitch / 2, cell_pitch / 2]
+];
+slide_demo_offset = (plate_size + cell_size) / 2 + slide_demo_gap;
 socket_reach = center_clearance + socket_lip_thickness;
-bridge_plate_width = 2 * (inner_y1 + socket_reach);
-bridge_plate_length = cell_pitch + 2 * (inner_x + socket_reach);
+bridge_plate_width = max(cell_pitch + plate_size, demo_bin_depth);
+bridge_plate_length = max(cell_pitch + plate_size, demo_bin_width);
 cell_top_z = standoff_height + floor_thickness + cell_rim_thickness;
-
-if (part == "holder") holder();
+holder_height = standoff_height + plate_height;
+if (part == "holders") holders();
+else if (part == "holder") holder();
 else if (part == "bridge") bridge_print();
 else if (part == "cell") load_cell();
+else if (part == "bin") demo_bin();
+else if (part == "slide_in_holders") slide_in_holders();
 else if (part == "print") print_plate();
 else assembly();
 
 module print_plate() {
     spacing = 5;
-    holder_count = test_fit ? 1 : 2;
-    holders_width = holder_count * plate_size + (holder_count - 1) * spacing;
 
-    for (i = [0:holder_count - 1])
-        translate([(i + 0.5) * plate_size + i * spacing - holders_width / 2, 0, 0]) holder();
+    if (test_fit) holder();
+    else holders();
 
-    translate([0, -(plate_size + bridge_plate_width) / 2 - spacing, 0]) bridge_print();
+    bridge_y = test_fit
+        ? -(plate_size + bridge_plate_width) / 2 - spacing
+        : -bridge_plate_width - spacing;
+    translate([0, bridge_y, 0]) bridge_print();
+    translate([bridge_plate_length / 2 + demo_bin_width / 2 + spacing, 0, 0]) demo_bin();
 }
 
 module assembly() {
+    holders();
+
     for (i = [0, 1])
-        translate([(i - 0.5) * cell_pitch, 0, 0])
-            rotate(cell_facings[i]) {
-                holder();
-                translate([0, 0, standoff_height + floor_thickness]) % load_cell();
-            }
+        translate([cell_positions[i][0], cell_positions[i][1], standoff_height + floor_thickness])
+            rotate(cell_facings[i]) % load_cell();
 
     translate([0, 0, cell_top_z]) bridge();
+    translate([0, 0, cell_top_z + pad_height + bridge_plate_thickness]) demo_bin();
+}
+
+module slide_in_holders() {
+    holders();
+
+    for (i = [0, 1])
+        translate([
+            cell_positions[i][0],
+            cell_positions[i][1],
+            standoff_height + floor_thickness
+        ])
+            rotate(cell_facings[i])
+                translate([0, slide_demo_offset, 0]) load_cell();
+}
+
+module holders() {
+    for (i = [0, 1])
+        translate([cell_positions[i][0], cell_positions[i][1], 0])
+            rotate(cell_facings[i]) holder();
+
+    holder_link();
+}
+
+module holder_link() {
+    difference() {
+        linear_extrude(holder_height)
+            rounded_square([bridge_plate_length, bridge_plate_width], bridge_corner_radius);
+        translate([0, 0, -eps])
+            linear_extrude(holder_height + 2 * eps)
+                rounded_square([
+                    bridge_plate_length - 2 * holder_link_width,
+                    bridge_plate_width - 2 * holder_link_width
+                ], max(bridge_corner_radius - holder_link_width, 0));
+
+        for (i = [0, 1])
+            translate([cell_positions[i][0], cell_positions[i][1], standoff_height + floor_thickness - cable_notch_depth])
+                rotate(cell_facings[i])
+                    translate([
+                        -channel_width / 2,
+                        -bridge_plate_width / 2 + abs(cell_positions[i][1]) - eps,
+                        0
+                    ])
+                        cube([
+                            channel_width,
+                            holder_link_width + 2 * eps,
+                            holder_height - standoff_height - floor_thickness + cable_notch_depth + eps
+                        ]);
+    }
+
+    anti_tip_stops();
+}
+
+module anti_tip_stops() {
+    stop_top = cell_top_z + pad_height - anti_tip_clearance;
+    stop_x = bridge_plate_length / 2 - anti_tip_inset;
+    stop_y = bridge_plate_width / 2 - anti_tip_inset;
+
+    for (position = [[-stop_x, stop_y], [stop_x, -stop_y]])
+        translate([
+            position[0] - anti_tip_stop_width / 2,
+            position[1] - anti_tip_stop_width / 2,
+            0
+        ])
+            cube([
+                anti_tip_stop_width,
+                anti_tip_stop_width,
+                stop_top
+            ]);
 }
 
 module holder() {
@@ -145,7 +223,7 @@ module holder() {
             translate([0, 0, standoff_height]) holder_plate();
             if (standoff_height > 0) standoff();
         }
-        if (is_slide) underside_slot();
+        underside_slot();
         cable_notch();
     }
 }
@@ -161,8 +239,8 @@ module underside_slot() {
 
 module cable_notch() {
     length = (plate_size - cell_size) / 2 + cable_notch_reach;
-    translate([-channel_width / 2, -plate_size / 2 - eps, -eps])
-        cube([channel_width, length + eps, standoff_height + floor_thickness + 2 * eps]);
+    translate([-channel_width / 2, -plate_size / 2 - eps, standoff_height + floor_thickness - cable_notch_depth])
+        cube([channel_width, length + eps, cable_notch_depth + eps]);
 }
 
 module window_2d() {
@@ -175,23 +253,29 @@ module window_2d() {
 
 module holder_plate() {
     difference() {
-        linear_extrude(plate_height) rounded_square(plate_size, plate_corner_radius);
+        linear_extrude(plate_height) holder_outline_2d();
         window();
         pocket();
         wire_channel();
         if (screw_mount) screw_holes();
     }
-    if (!is_slide) click_features();
 }
 
 module standoff() {
     difference() {
-        linear_extrude(standoff_height + eps) rounded_square(plate_size, plate_corner_radius);
+        linear_extrude(standoff_height + eps) holder_outline_2d();
         translate([0, 0, -eps]) linear_extrude(standoff_height + 3 * eps) window_2d();
         if (screw_mount)
             for (sx = [-1, 1], sy = [-1, 1])
                 translate([sx * screw_offset, sy * screw_offset, -eps])
                     cylinder(d = screw_hole_d, h = standoff_height + 2 * eps);
+    }
+}
+
+module holder_outline_2d() {
+    hull() {
+        rounded_square(plate_size, plate_corner_radius);
+        translate([-plate_size / 2, 0]) square([plate_size, plate_size / 2]);
     }
 }
 
@@ -212,17 +296,13 @@ module pocket() {
     translate([0, 0, floor_thickness])
         linear_extrude(lip_bottom - floor_thickness + eps) {
             rounded_square(pocket_size, pocket_radius);
-            if (is_slide) entry_slot(pocket_size);
+            entry_slot(pocket_size);
         }
 
     translate([0, 0, lip_bottom])
         linear_extrude(plate_height - lip_bottom + eps) {
-            if (is_slide) {
-                offset(delta = -lip_depth) rounded_square(pocket_size, pocket_radius);
-                entry_slot(pocket_size - 2 * lip_depth);
-            } else {
-                rounded_square(pocket_size, pocket_radius);
-            }
+            offset(delta = -lip_depth) rounded_square(pocket_size, pocket_radius);
+            entry_slot(pocket_size - 2 * lip_depth);
         }
 }
 
@@ -272,51 +352,6 @@ module countersunk_hole() {
     translate([0, 0, cone_top - eps]) cylinder(d = screw_head_d, h = head_recess + 2 * eps);
 }
 
-module click_features() {
-    translate([0, pocket_size / 2, lip_bottom])
-        linear_extrude(plate_height - lip_bottom) hook_lip_2d();
-
-    for (sx = [-1, 1])
-        translate([sx * nub_center_offset, -pocket_size / 2, 0]) snap_nub();
-}
-
-module hook_lip_2d() {
-    r = hook_blend_radius;
-    d = lip_depth;
-    a = acos(1 - d / (2 * r));
-    end_x = hook_flat_half_width + 2 * r * sin(a);
-    steps = 12;
-
-    right = concat(
-        [for (i = [0:steps]) let(t = a * i / steps)
-            [hook_flat_half_width + r * sin(t), -d + r - r * cos(t)]],
-        [for (i = [steps:-1:0]) let(t = a * i / steps)
-            [end_x - r * sin(t), -r + r * cos(t)]]
-    );
-    left = [for (i = [len(right) - 1:-1:0]) [-right[i][0], right[i][1]]];
-
-    polygon(concat(left, right, [[end_x, 1], [-end_x, 1]]));
-}
-
-module snap_nub() {
-    hull() {
-        nub_slice(lip_bottom - nub_chamfer, nub_chamfer);
-        nub_slice(lip_bottom, 0);
-        nub_slice(plate_height - nub_chamfer, 0);
-        nub_slice(plate_height - eps, nub_chamfer);
-    }
-}
-
-module nub_slice(z, chamfer) {
-    depth = nub_depth - chamfer;
-    base = nub_width / 2 - chamfer;
-    tip = nub_tip_width / 2 - chamfer;
-
-    translate([0, 0, z])
-        linear_extrude(eps)
-            polygon([[-base, -0.1], [base, -0.1], [tip, depth], [-tip, depth]]);
-}
-
 module bridge_print() {
     if (test_fit)
         translate([0, 0, test_cap_thickness + eps])
@@ -328,7 +363,7 @@ module bridge_print() {
 
 module bridge() {
     for (i = [0, 1])
-        translate([(i - 0.5) * cell_pitch, 0, 0])
+        translate([cell_positions[i][0], cell_positions[i][1], 0])
             rotate(cell_facings[i]) socket();
 
     translate([0, 0, pad_height])
@@ -426,4 +461,20 @@ module load_cell() {
             sphere(d = ball_d);
         }
     }
+}
+
+module demo_bin() {
+    inner_corner_radius = max(demo_bin_corner_radius - demo_bin_wall, 0);
+
+    color([0.25, 0.3, 0.35, 0.7])
+        difference() {
+            linear_extrude(demo_bin_height)
+                rounded_square([demo_bin_width, demo_bin_depth], demo_bin_corner_radius);
+            translate([0, 0, demo_bin_floor])
+                linear_extrude(demo_bin_height - demo_bin_floor + eps)
+                    rounded_square([
+                        demo_bin_width - 2 * demo_bin_wall,
+                        demo_bin_depth - 2 * demo_bin_wall
+                    ], inner_corner_radius);
+        }
 }

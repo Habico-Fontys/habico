@@ -12,12 +12,12 @@ export default function SettingsPage() {
       <p className="text-habico-orange-red text-[10px] font-extrabold tracking-[0.2em] uppercase">
         HABICO
       </p>
-      <h2 className="text-habico-navy-dark mt-2 text-3xl font-extrabold">
+      <h2 className="text-habico-navy-dark mt-2 paginakop">
         {t('Instellingen')}
         <span className="text-habico-orange">.</span>
       </h2>
       <Card className="mt-6">
-        <h3 className="text-habico-navy-dark text-base font-bold">{t('Taalvoorkeur')}</h3>
+        <h3 className="text-habico-navy-dark onderdeelkop">{t('Taalvoorkeur')}</h3>
         <p className="text-habico-blue/65 mt-2 text-sm">
           {t('Kies je voorkeurstaal. Je keuze wordt op dit apparaat opgeslagen.')}
         </p>

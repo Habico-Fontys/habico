@@ -24,7 +24,6 @@
   --color-dashboard-avatar-peach: #ffe3ca;
   --color-dashboard-avatar-brown: #a44700;
   --color-dashboard-avatar-blue: #e0e5ff;
-  --font-poppins: var(--font-poppins-custom), sans-serif;
    --animate-wiggle: wiggle 2.5s ease-in-out infinite;
 
   @keyframes wiggle {
@@ -71,8 +70,51 @@
 @theme inline {
   --color-background: var(--paper);
   --color-foreground: var(--ink);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-poppins-custom), sans-serif;
+}
+
+@layer base {
+  label {
+    @apply text-sm font-medium;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply text-sm font-normal;
+  }
+
+  button,
+  input[type="submit"] {
+    @apply text-sm font-semibold;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: inherit;
+  }
+}
+
+@utility paginakop {
+  @apply text-3xl font-bold tracking-tight;
+
+  @variant sm {
+    @apply text-4xl;
+  }
+}
+
+@utility onderdeelkop {
+  @apply text-lg font-semibold;
+}
+
+@utility compacte-kop {
+  @apply text-sm font-semibold;
+}
+
+@utility introductietekst {
+  @apply text-sm/6 font-normal;
 }
 
 [data-dashboard-theme="dark"] {
@@ -298,10 +340,10 @@
 }
 
 body {
+  @apply font-sans text-sm font-normal;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-geist-sans), sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -447,7 +489,6 @@ a:focus-visible {
 .board-intro h2 em,
 .how-heading h2 em {
   color: var(--blue);
-  font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
 }
 

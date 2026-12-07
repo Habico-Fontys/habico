@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { euro } from "../_lib/euro";
+import { formatteerDecimaal } from "../_lib/getal";
 import { useReducedMotion } from "../_hooks/useReducedMotion";
 import { useLocalization } from "@/components/LocalizationProvider";
 
 // ---------- Animaties: cijfers en elementen komen rustig in beeld ----------
 // Geen extra pakket nodig. De browserinstelling voor minder beweging gaat voor.
-export function OplopendGetal({ waarde, bedrag = false }: { waarde: number; bedrag?: boolean }) {
+export function OplopendGetal({ waarde, bedrag = false, decimalen = false }: { waarde: number; bedrag?: boolean; decimalen?: boolean }) {
   const element = useRef<HTMLSpanElement>(null);
   const huidig = useRef(0);
   const frame = useRef(0);
@@ -67,13 +68,16 @@ export function OplopendGetal({ waarde, bedrag = false }: { waarde: number; bedr
     };
   }, [waarde]);
 
+  const zichtbaar = voorkeur ? waarde : getal;
+  const formatteer = bedrag ? (getal: number) => euro(getal, locale) : decimalen ? formatteerDecimaal : undefined;
+
   return (
     <span ref={element} className="tabular-nums">
       {/* Screenreaders lezen alleen de uiteindelijke waarde. */}
       <span aria-hidden="true">
-        {bedrag ? euro(voorkeur ? waarde : getal, locale) : Math.round(voorkeur ? waarde : getal)}
+        {formatteer ? formatteer(zichtbaar) : Math.round(zichtbaar)}
       </span>
-      <span className="sr-only">{bedrag ? euro(waarde, locale) : waarde}</span>
+      <span className="sr-only">{formatteer ? formatteer(waarde) : waarde}</span>
     </span>
   );
 }

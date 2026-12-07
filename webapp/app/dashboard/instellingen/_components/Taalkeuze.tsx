@@ -26,7 +26,7 @@ export function Taalkeuze() {
     <div className="mt-5 max-w-sm">
       <label
         htmlFor="voorkeurstaal"
-        className="text-habico-navy-dark mb-2 block text-sm font-semibold"
+        className="text-habico-navy-dark mb-2 block"
       >
         {t('Taal')}
       </label>
@@ -39,7 +39,7 @@ export function Taalkeuze() {
           setDraft(value);
           setSaveError(false);
         }}
-        className="border-habico-grey bg-habico-white text-habico-navy-dark focus:border-tangy-blue focus:ring-tangy-blue/20 min-h-11 w-full rounded-xl border px-3 text-sm focus:ring-4 focus:outline-none"
+        className="border-habico-grey bg-habico-white text-habico-navy-dark focus:border-tangy-blue focus:ring-tangy-blue/20 min-h-11 w-full rounded-xl border px-3 focus:ring-4 focus:outline-none"
       >
         {taalOpties.map((optie) => (
           <option key={optie.code} value={optie.code}>
@@ -58,7 +58,7 @@ export function Taalkeuze() {
             setSaveError(true);
           }
         }}
-        className="instellingen-opslaan bg-habico-navy-dark mt-3 min-h-11 rounded-xl px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="instellingen-opslaan bg-habico-navy-dark mt-3 min-h-11 rounded-xl px-5 text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isSaved ? t('Opgeslagen') : t('Opslaan')}
       </button>

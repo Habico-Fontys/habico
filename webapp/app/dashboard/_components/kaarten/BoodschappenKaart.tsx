@@ -25,7 +25,7 @@ export function BoodschappenKaart({
       className="border border-dashboard-border bg-dashboard-surface"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Nog op het lijstje</h2>
+        <h2 className="onderdeelkop">Nog op het lijstje</h2>
         <Pijl />
       </div>
       <p className="mt-2 text-xs text-dashboard-muted">

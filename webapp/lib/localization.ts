@@ -1852,15 +1852,6 @@ const translations = {
     'Anular registo',
     '撤销记录',
   ],
-  '· SAMEN THUIS': [
-    '· TOGETHER AT HOME',
-    '· JUNTOS EN CASA',
-    '· ENSEMBLE À LA MAISON',
-    '· GEMEINSAM ZU HAUSE',
-    '· INSIEME A CASA',
-    '· JUNTOS EM CASA',
-    '· 一起在家',
-  ],
   Vandaag: ['Today', 'Hoy', "Aujourd'hui", 'Heute', 'Oggi', 'Hoje', '今天'],
   'deelnemers · Georganiseerd door': [
     'participants · Organized by',
@@ -1899,15 +1890,6 @@ const translations = {
     'Fuori entro',
     'Na rua antes de',
     '放出时间',
-  ],
-  '· Samen thuis': [
-    '· Together at home',
-    '· Juntos en casa',
-    '· Ensemble à la maison',
-    '· Gemeinsam zu Hause',
-    '· Insieme a casa',
-    '· Juntos em casa',
-    '· 一起在家',
   ],
   nodig: ['needed', 'necesarios', 'nécessaires', 'benötigt', 'necessari', 'necessários', '需要'],
   'Ons huishoudpotje': [
@@ -2017,15 +1999,6 @@ const translations = {
     '家务任务',
   ],
   bewoners: ['residents', 'residentes', 'résidents', 'Bewohner', 'residenti', 'residentes', '住户'],
-  'BEWONERS · HUIS WISSELEN': [
-    'HOUSEMATES · CHANGE HOUSE',
-    'COMPAÑEROS · CAMBIAR DE CASA',
-    'COLOCATAIRES · CHANGER DE LOGEMENT',
-    'MITBEWOHNER · WOHNUNG WECHSELN',
-    'COINQUILINI · CAMBIA CASA',
-    'COLEGAS DE CASA · MUDAR DE CASA',
-    '室友 · 更换住所',
-  ],
   'Vul de unieke huiscode in die je van de bewoners of beheerder hebt gekregen.': [
     'Enter the unique house code you received from the residents or manager.',
     'Introduce el código único de la casa que recibiste de los residentes o del administrador.',
@@ -2215,15 +2188,6 @@ const translations = {
     'Cosa vuoi programmare?',
     'O que gostaria de planear?',
     '你想安排什么？',
-  ],
-  'Maple House · Jouw profiel': [
-    'Maple House · Your profile',
-    'Maple House · Tu perfil',
-    'Maple House · Votre profil',
-    'Maple House · Dein Profil',
-    'Maple House · Il tuo profilo',
-    'Maple House · O seu perfil',
-    'Maple House · 你的个人资料',
   ],
   'Zo zien je huisgenoten jou in de app.': [
     'This is how your housemates see you in the app.',

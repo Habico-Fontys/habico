@@ -1,0 +1,15 @@
+name: habico-web
+services:
+  web:
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - web

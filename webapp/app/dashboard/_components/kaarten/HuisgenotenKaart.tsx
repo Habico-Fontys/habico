@@ -30,7 +30,7 @@ export function HuisgenotenKaart({ href }: HuisgenotenKaartProps) {
           </div>
           <div>
             <div className="flex items-center gap-3">
-              <h2 className="text-lg font-semibold">Jouw mensen</h2>
+              <h2 className="onderdeelkop">Jouw mensen</h2>
               <Pijl />
             </div>
             <p className="mt-1 text-xs leading-5 text-dashboard-muted">

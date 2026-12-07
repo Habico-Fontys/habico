@@ -196,8 +196,8 @@ function AuthPage({ registratie }: { registratie: boolean }) {
         <div className="habico-gradient" aria-hidden="true"><i /><i /><i /></div>
         <div className="habico-brand"><Logo /></div>
         <div className="habico-intro">
-          <h2>Samen wonen.<br />Samen geregeld.</h2>
-          <p>Een fijn huis begint met overzicht. Regel je taken, boodschappen en plannen samen met Habico.</p>
+          <h2 className="paginakop">Samen wonen.<br />Samen geregeld.</h2>
+          <p className="introductietekst">Een fijn huis begint met overzicht. Regel je taken, boodschappen en plannen samen met Habico.</p>
         </div>
         <div className="habico-marquee">
           <div className="habico-track">
@@ -206,7 +206,7 @@ function AuthPage({ registratie }: { registratie: boolean }) {
                 {kaarten.map((kaart) => (
                   <article className="habico-feature" key={kaart.nummer}>
                     <span className="habico-kaartnummer">{kaart.nummer} / SAMEN THUIS</span>
-                    <h3>{kaart.titel}</h3>
+                    <h3 className="onderdeelkop">{kaart.titel}</h3>
                     <p>{kaart.tekst}</p>
                     <div className="habico-kaartvoet"><span>{kaart.label}<small>Alles op één plek</small></span><span className="habico-feature-icoon" aria-hidden="true">{kaart.icoon}</span></div>
                   </article>
@@ -220,8 +220,8 @@ function AuthPage({ registratie }: { registratie: boolean }) {
         <div className="habico-mobile-logo"><Logo /></div>
         <div className="habico-auth-card">
           <header className="habico-formulierkop">
-            <h1 id="habico-login-titel">{registratie ? "Maak je account" : "Welkom terug"}</h1>
-            <p>{registratie ? "Een fijn huis begint met samen." : "Log in en kijk wat er speelt in jouw huis."}</p>
+            <h1 id="habico-login-titel" className="paginakop">{registratie ? "Maak je account" : "Welkom terug"}</h1>
+            <p className="introductietekst">{registratie ? "Een fijn huis begint met samen." : "Log in en kijk wat er speelt in jouw huis."}</p>
           </header>
           {/* Bestaande authenticatie en validatie blijven in LoginForm. */}
           <div className="habico-login-velden">{registratie ? <RegistratieForm /> : <LoginForm />}</div>

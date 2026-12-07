@@ -7,7 +7,6 @@ import { BudgetKaart } from "./_components/kaarten/BudgetKaart";
 import { HuisgenotenKaart } from "./_components/kaarten/HuisgenotenKaart";
 import { MinutenKaart } from "./_components/kaarten/MinutenKaart";
 import { useDashboardData } from "./_hooks/useDashboardData";
-import { HUISNAAM } from "./huisgenoten/data";
 
 
 // ---------- 1. Installatie ----------
@@ -35,18 +34,15 @@ export default function DashboardPage() {
 
   // ---------- 7. Dashboard ----------
   return (
-    <main className="mx-auto w-full max-w-[1500px] p-4 font-poppins text-dashboard-ink sm:p-6 lg:p-10">
+    <main className="mx-auto w-full max-w-[1500px] p-4 text-dashboard-ink sm:p-6 lg:p-10">
       {/* De begroeting blijft boven het kaartenoverzicht staan. */}
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-fire-orange">
-            {HUISNAAM} · Samen thuis
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="paginakop">
             {data.begroeting}, {HUIS.gebruiker}
             <span className="text-fire-orange">.</span>
           </h1>
-          <p className="mt-2 text-sm leading-6 text-dashboard-muted">
+          <p className="mt-2 text-dashboard-muted introductietekst">
             Een fijn huis begint bij jullie. Wat pak jij vandaag op?
           </p>
         </div>

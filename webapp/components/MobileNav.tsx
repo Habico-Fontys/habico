@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Check,
   LayoutDashboard,
+  MessageSquareText,
   Pencil,
   Plus,
   RotateCcw,
@@ -15,6 +16,7 @@ import {
   User,
   Users,
   ListChecks,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -28,6 +30,8 @@ const alleItems: NavItem[] = [
   { id: "activiteiten", href: "/dashboard/activiteiten", label: "Activiteiten", icon: PartyPopper },
   { id: "huisgenoten", href: "/dashboard/huisgenoten", label: "Huisgenoten", icon: Users },
   { id: "takenlijst", href: "/dashboard/takenlijst", label: "Takenlijst", icon: ListChecks },
+  { id: "meldingen", href: "/dashboard/meldingen", label: "Meldingen", icon: MessageSquareText },
+  { id: "energie", href: "/dashboard/energie", label: "Energie", icon: Zap },
   { id: "profiel", href: "/dashboard/profiel", label: "Profiel", icon: User },
 ];
 
@@ -232,7 +236,7 @@ export default function MobileNav() {
                         setBewerken(false);
                         setGekozenSlot(null);
                       }}
-                      className="flex h-9 items-center gap-1.5 rounded-full bg-tangy-blue px-3 text-sm font-semibold text-white transition active:scale-95"
+                      className="flex h-9 items-center gap-1.5 rounded-full bg-tangy-blue px-3 text-white transition active:scale-95"
                     >
                       <Check size={16} aria-hidden="true" />
                       Klaar
@@ -242,7 +246,7 @@ export default function MobileNav() {
                   <button
                     type="button"
                     onClick={() => setBewerken(true)}
-                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-habico-soft-blue px-3 text-sm font-semibold text-habico-navy transition active:scale-95"
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-habico-soft-blue px-3 text-habico-navy transition active:scale-95"
                   >
                     <Pencil size={14} aria-hidden="true" />
                     Aanpassen

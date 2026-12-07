@@ -33,7 +33,7 @@ export default function SidebarProfielLink({
           collapsed ? "max-w-0 opacity-0" : "max-w-[160px] opacity-100"
         }`}
       >
-        <span className="block truncate text-sm font-bold text-habico-navy">
+        <span className="block truncate text-sm font-semibold text-habico-navy">
           {volledigeNaam(profiel)}
         </span>
         <span className="mt-0.5 block truncate text-[11px] text-[var(--muted)]">

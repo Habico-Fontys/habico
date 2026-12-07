@@ -22,7 +22,7 @@ export function AfvalKaart({
       className="min-h-[265px] border border-dashboard-border bg-dashboard-surface xl:col-start-2 xl:row-start-2"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Jouw bak</h2>
+        <h2 className="onderdeelkop">Jouw bak</h2>
         <Pijl />
       </div>
       <div className="mt-5 flex flex-1 items-center gap-4">

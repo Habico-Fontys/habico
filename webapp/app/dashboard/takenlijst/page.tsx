@@ -58,9 +58,9 @@ const CATEGORIEEN = [
 ];
 // ---------- 3. Gedeelde opmaak voor knoppen en invoervelden ----------
 const knop =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D38FF] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D38FF] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
 const invoer =
-  "mt-2 min-h-12 w-full rounded-xl border border-[#e3e2e0] bg-white px-3 py-2 text-sm outline-none focus:border-[#1D38FF] focus:ring-2 focus:ring-[#1D38FF]/15";
+  "mt-2 min-h-12 w-full rounded-xl border border-[#e3e2e0] bg-white px-3 py-2 outline-none focus:border-[#1D38FF] focus:ring-2 focus:ring-[#1D38FF]/15";
 
 // ---------- 4. Kleine hulpfuncties ----------
 // Zet een datum om naar YYYY-MM-DD voor het datumveld en de opslag.
@@ -294,14 +294,14 @@ export default function TakenlijstPage() {
 
   // ---------- 9. De zichtbare onderdelen van de pagina ----------
   return (
-    <main className="font-poppins mx-auto w-full max-w-[1600px] p-4 text-[#032747] sm:p-6 lg:p-10">
+    <main className="mx-auto w-full max-w-[1600px] p-4 text-[#032747] sm:p-6 lg:p-10">
       {/* Paginatitel en knop om minuten toe te voegen. */}
       <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">
+          <h1 className="paginakop">
             Takenlijst<span className="text-[#FD7702]">.</span>
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6687b0]">
+          <p className="mt-2 text-[#6687b0] introductietekst">
             Jullie inzet, overzichtelijk op één plek.
           </p>
         </div>
@@ -323,7 +323,7 @@ export default function TakenlijstPage() {
       {/* Weekoverzicht: totalen, cirkeldiagram en bijdragen per bewoner. */}
       <Card className="hidden items-center gap-8 sm:grid xl:grid-cols-[0.9fr_1.3fr_0.9fr]">
         <div>
-          <h2 className="max-w-xs text-3xl leading-tight font-bold">
+          <h2 className="max-w-xs onderdeelkop">
             Elke minuut maakt verschil<span className="text-[#FD7702]">.</span>
           </h2>
           <p className="mt-3 max-w-xs text-sm leading-7 text-[#6687b0]">
@@ -413,7 +413,7 @@ export default function TakenlijstPage() {
           <p className="text-[10px] tracking-[0.18em] text-[#6687b0] uppercase">
             Iedereen draagt bij
           </p>
-          <h2 className="mt-2 mb-5 text-xl font-semibold">Eerlijk verdeeld</h2>
+          <h2 className="mt-2 mb-5 onderdeelkop">Eerlijk verdeeld</h2>
           <div className="space-y-4">
             {bewonersMinuten.map((b) => (
               <div key={b.naam}>
@@ -484,7 +484,7 @@ export default function TakenlijstPage() {
         <Card className="order-2 mt-4 sm:order-none sm:mt-0">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-semibold">Jullie weekagenda</h2>
+              <h2 className="onderdeelkop">Jullie weekagenda</h2>
               <p className="mt-2 text-xs text-[#6687b0]">
                 <span className="font-semibold text-[#FD7702]">{onderhoud}</span>{' '}
                 {onderhoud === 1 ? 'taak heeft' : 'taken hebben'} onderhoud nodig
@@ -516,7 +516,7 @@ export default function TakenlijstPage() {
           </div>
           {/* Filter de agenda op alle, eigen of afgeronde taken. */}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#e3e2e0] pt-5">
-            <h3 className="text-base font-semibold">
+            <h3 className="compacte-kop">
               {CATEGORIEEN.find((c) => c.id === categorie)?.naam}
             </h3>
             <div className="flex rounded-xl bg-[#eeeff5] p-1" aria-label="Takenfilter">
@@ -525,7 +525,7 @@ export default function TakenlijstPage() {
                   key={optie}
                   aria-pressed={filter === optie}
                   onClick={() => setFilter(optie)}
-                  className={`${knop} !min-h-9 !px-3 !text-xs ${filter === optie ? 'bg-white text-[#1D38FF] shadow-sm' : 'text-[#6687b0] hover:text-[#032747]'}`}
+                  className={`${knop} !min-h-9 !px-3 ${filter === optie ? 'bg-white text-[#1D38FF] shadow-sm' : 'text-[#6687b0] hover:text-[#032747]'}`}
                 >
                   {optie}
                 </button>
@@ -643,7 +643,7 @@ export default function TakenlijstPage() {
         >
           {/* Linksboven: het gezamenlijke weekdoel in minuten. */}
           <div className="min-w-0 rounded-[28px] bg-[#fcfaf7] p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:translate-y-0 motion-reduce:transition-none">
-            <h2 className="text-sm leading-5 font-semibold">Jullie weekdoel</h2>
+            <h2 className="compacte-kop">Jullie weekdoel</h2>
             <div className="relative mx-auto mt-2 w-full max-w-28">
               <svg
                 viewBox="0 0 240 240"
@@ -718,7 +718,7 @@ export default function TakenlijstPage() {
 
           {/* Rechtsonder: compacte bijdragen met een belletje bij nul minuten. */}
           <div className="min-w-0 rounded-[28px] bg-[#fcfaf7] p-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:translate-y-0 motion-reduce:transition-none">
-            <h2 className="mb-2 text-sm leading-5 font-semibold">Eerlijk verdeeld</h2>
+            <h2 className="mb-2 compacte-kop">Eerlijk verdeeld</h2>
             <div className="space-y-1">
               {bewonersMinuten.map((bewoner) => (
                 <div key={bewoner.naam}>
@@ -758,7 +758,7 @@ export default function TakenlijstPage() {
         className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl border border-[#e3e2e0] bg-[#fcfaf7] p-6 text-[#032747] shadow-2xl backdrop:bg-[#032747]/35 backdrop:backdrop-blur-sm sm:p-8"
       >
         <div className="mb-6 flex items-center justify-between gap-3">
-          <h2 id="registratie-titel" className="text-xl font-bold">
+          <h2 id="registratie-titel" className="onderdeelkop">
             {detail ? 'Geregistreerde bijdrage' : 'Wat heb je gedaan?'}
           </h2>
           <button
@@ -772,7 +772,7 @@ export default function TakenlijstPage() {
         {/* Formulier voor een bekende taak of een eigen bijdrage. */}
         {formulier && (
           <form onSubmit={opslaan} className="space-y-4">
-            <label className="block text-sm font-medium">
+            <label className="block">
               Taak kiezen
               <select
                 className={invoer}
@@ -802,7 +802,7 @@ export default function TakenlijstPage() {
             </label>
             {formulier.taakId === 0 && (
               <>
-                <label className="block text-sm font-medium">
+                <label className="block">
                   Wat heb je gedaan?
                   <input
                     required
@@ -813,7 +813,7 @@ export default function TakenlijstPage() {
                     onChange={(e) => setFormulier({ ...formulier, naam: e.target.value })}
                   />
                 </label>
-                <label className="block text-sm font-medium">
+                <label className="block">
                   Categorie
                   <select
                     className={invoer}
@@ -835,7 +835,7 @@ export default function TakenlijstPage() {
               </>
             )}
             <div className="grid grid-cols-2 gap-4">
-              <label className="block text-sm font-medium">
+              <label className="block">
                 Uitgevoerd op
                 <input
                   type="date"
@@ -846,7 +846,7 @@ export default function TakenlijstPage() {
                   onChange={(e) => setFormulier({ ...formulier, datum: e.target.value })}
                 />
               </label>
-              <label className="block text-sm font-medium">
+              <label className="block">
                 Minuten
                 <input
                   type="number"
@@ -860,7 +860,7 @@ export default function TakenlijstPage() {
                 />
               </label>
             </div>
-            <label className="block text-sm font-medium">
+            <label className="block">
               Uitgevoerd door
               <select
                 className={invoer}
@@ -883,7 +883,7 @@ export default function TakenlijstPage() {
         {/* Details bekijken of één registratie ongedaan maken. */}
         {detail && (
           <div>
-            <h3 className="text-lg font-semibold">{detail.naam}</h3>
+            <h3 className="onderdeelkop">{detail.naam}</h3>
             <p className="mt-3 text-sm leading-7 text-[#6687b0]">
               {detail.bewoner} · {detail.minuten} minuten
               <br />

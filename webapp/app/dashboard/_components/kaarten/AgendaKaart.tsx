@@ -22,7 +22,7 @@ export function AgendaKaart({ href, agendaItems }: AgendaKaartProps) {
       className="border border-dashboard-border bg-dashboard-surface xl:col-start-3 xl:row-span-2 xl:row-start-1"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Samen vooruit</h2>
+        <h2 className="onderdeelkop">Samen vooruit</h2>
         <Pijl />
       </div>
       <p className="mt-3 text-xs text-dashboard-muted">Maak ruimte voor elkaar.</p>
@@ -48,7 +48,7 @@ export function AgendaKaart({ href, agendaItems }: AgendaKaartProps) {
           </div>
         </div>
       </div>
-      <h3 className="mb-3 text-xs font-semibold text-dashboard-muted">
+      <h3 className="mb-3 text-dashboard-muted compacte-kop">
         Uit de huisagenda
       </h3>
       <div className="space-y-2">

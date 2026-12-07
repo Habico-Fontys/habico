@@ -121,7 +121,7 @@ export default function AanbiedingenBanner() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em]">
               Supermarktacties
             </p>
-            <h2 className="mt-1 text-xl font-bold sm:text-2xl">Slim samen inkopen</h2>
+            <h2 className="mt-1 onderdeelkop">Slim samen inkopen</h2>
             <p className="mt-1 text-sm" style={{ marginLeft: "15px" }}>
               Bekijk de aanbiedingen voordat je gaat en zet de beste deals op de lijst.
             </p>
@@ -174,7 +174,7 @@ export default function AanbiedingenBanner() {
                   setFout("");
                 }}
                 aria-expanded={toonFormulier}
-                className="flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-habico-navy-dark/60 px-3 py-3 text-sm font-semibold transition hover:bg-habico-white/30 sm:w-auto sm:px-4"
+                className="flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-habico-navy-dark/60 px-3 py-3 transition hover:bg-habico-white/30 sm:w-auto sm:px-4"
               >
                 {toonFormulier ? <X size={18} /> : <Plus size={18} />}
                 {toonFormulier ? "Sluiten" : "Supermarkt toevoegen"}
@@ -205,7 +205,7 @@ export default function AanbiedingenBanner() {
               />
               <button
                 type="submit"
-                className="rounded-xl bg-tangy-blue px-5 py-2.5 font-semibold text-white transition hover:bg-habico-navy sm:shrink-0"
+                className="rounded-xl bg-tangy-blue px-5 py-2.5 text-white transition hover:bg-habico-navy sm:shrink-0"
               >
                 Opslaan
               </button>

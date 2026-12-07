@@ -27,7 +27,6 @@ import {
   type AgendaActiviteit,
 } from '../activiteiten/data';
 import { REGISTRATIES_OPSLAG, TAKEN, type Taak } from '../takenlijst/data';
-import { HUISNAAM } from '../huisgenoten/data';
 import { useVandaag } from '../_hooks/useVandaag';
 
 type EventType = 'Activiteit' | 'Taak' | 'Afval';
@@ -300,13 +299,10 @@ export default function CalendarPage() {
     <main className="mx-auto min-h-[calc(100vh-76px)] max-w-[1480px] px-4 py-8 sm:px-7 lg:px-10">
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-habico-orange-red text-[10px] font-extrabold tracking-[0.2em] uppercase">
-            {HUISNAAM.toUpperCase()} · SAMEN THUIS
-          </p>
-          <h1 className="text-habico-navy-dark mt-2 text-3xl font-extrabold">
+          <h1 className="text-habico-navy-dark paginakop">
             Agenda<span className="text-habico-orange">.</span>
           </h1>
-          <p className="text-habico-blue/65 mt-2 max-w-xl text-sm">
+          <p className="text-habico-blue/65 mt-2 max-w-xl introductietekst">
             Jouw activiteiten, taken en ophaalmomenten in één overzicht.
           </p>
         </div>
@@ -323,7 +319,7 @@ export default function CalendarPage() {
                 setFilter(item);
                 setSelectedId(null);
               }}
-              className={`dashboard-filter-button inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
+              className={`dashboard-filter-button inline-flex min-h-10 items-center gap-2 rounded-full border px-3 transition ${
                 filter === item
                   ? 'border-habico-navy-dark bg-habico-navy-dark text-habico-white'
                   : 'border-habico-grey/80 bg-habico-white text-habico-blue/70 hover:border-tangy-blue hover:text-tangy-blue'
@@ -347,7 +343,7 @@ export default function CalendarPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Zoeken..."
-            className="min-h-10 w-full rounded-full border border-habico-grey/80 bg-habico-white pr-9 pl-9 text-xs font-semibold text-habico-navy outline-none transition placeholder:text-habico-blue/40 focus:border-tangy-blue focus:ring-2 focus:ring-tangy-blue/10"
+            className="min-h-10 w-full rounded-full border border-habico-grey/80 bg-habico-white pr-9 pl-9 text-habico-navy outline-none transition placeholder:text-habico-blue/40 focus:border-tangy-blue focus:ring-2 focus:ring-tangy-blue/10"
           />
           {search && (
             <button
@@ -386,13 +382,13 @@ export default function CalendarPage() {
                 <ChevronRight size={18} aria-hidden="true" />
               </button>
             </div>
-            <h2 className="text-habico-navy-dark text-base font-extrabold capitalize sm:text-lg">
+            <h2 className="text-habico-navy-dark capitalize onderdeelkop">
               {weekTitle(week, locale)}
             </h2>
             <button
               type="button"
               onClick={goToToday}
-              className="min-h-9 rounded-lg border border-habico-grey/80 px-3 text-xs font-bold text-habico-navy transition hover:border-tangy-blue hover:text-tangy-blue"
+              className="min-h-9 rounded-lg border border-habico-grey/80 px-3 text-habico-navy transition hover:border-tangy-blue hover:text-tangy-blue"
             >
               Vandaag
             </button>
@@ -447,7 +443,7 @@ export default function CalendarPage() {
                             <span className={`size-1.5 rounded-full ${typeStyles[event.type].dot}`} />
                             {event.type}
                           </span>
-                          <h3 className="text-habico-navy-dark text-[12px] font-extrabold leading-[1.35]">
+                          <h3 className="text-habico-navy-dark compacte-kop">
                             {event.title}
                           </h3>
                           <p className="mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-habico-blue/65">
@@ -512,7 +508,7 @@ export default function CalendarPage() {
                 {selectedEvent.type === 'Taak' && <ListChecks size={21} aria-hidden="true" />}
                 {selectedEvent.type === 'Afval' && <Recycle size={21} aria-hidden="true" />}
               </div>
-              <h3 className="text-habico-navy-dark text-lg font-extrabold">{selectedEvent.title}</h3>
+              <h3 className="text-habico-navy-dark onderdeelkop">{selectedEvent.title}</h3>
               <span className={`mt-3 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${typeStyles[selectedEvent.type].chip}`}>
                 {selectedEvent.type}
               </span>
@@ -560,7 +556,7 @@ export default function CalendarPage() {
               )}
               <Link
                 href={selectedEvent.href}
-                className="mt-5 flex min-h-11 w-full items-center justify-center rounded-xl bg-habico-orange px-4 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-habico-orange-red motion-reduce:translate-y-0"
+                className="mt-5 flex min-h-11 w-full items-center justify-center rounded-xl bg-habico-orange px-4 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-habico-orange-red motion-reduce:translate-y-0"
                 style={{ color: '#fff' }}
               >
                 {selectedEvent.type === 'Activiteit'
@@ -625,7 +621,7 @@ export default function CalendarPage() {
                 <p className="text-[10px] font-extrabold tracking-[0.16em] text-habico-orange-red uppercase">
                   Toevoegen
                 </p>
-                <h2 className="mt-1 text-xl font-extrabold text-habico-navy-dark">
+                <h2 className="mt-1 text-habico-navy-dark onderdeelkop">
                   Wat wil je plannen?
                 </h2>
                 <p className="mt-1 text-xs text-habico-blue/55">{addDate.label}</p>
@@ -649,7 +645,7 @@ export default function CalendarPage() {
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-fire-orange">
                   <Users size={19} aria-hidden="true" />
                 </span>
-                <span className="text-sm font-extrabold">Activiteit</span>
+                <span className="compacte-kop">Activiteit</span>
               </Link>
               <Link
                 href="/dashboard/takenlijst"
@@ -659,7 +655,7 @@ export default function CalendarPage() {
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-habico-soft-blue text-tangy-blue">
                   <ListChecks size={19} aria-hidden="true" />
                 </span>
-                <span className="text-sm font-extrabold">Taak</span>
+                <span className="compacte-kop">Taak</span>
               </Link>
               <Link
                 href="/dashboard/afval"
@@ -669,7 +665,7 @@ export default function CalendarPage() {
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
                   <Recycle size={19} aria-hidden="true" />
                 </span>
-                <span className="text-sm font-extrabold">Afvalmoment</span>
+                <span className="compacte-kop">Afvalmoment</span>
               </Link>
               <Link
                 href="/dashboard/boodschappenlijst"
@@ -679,7 +675,7 @@ export default function CalendarPage() {
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-habico-soft-blue text-tangy-blue">
                   <ShoppingCart size={19} aria-hidden="true" />
                 </span>
-                <span className="text-sm font-extrabold">Boodschappen</span>
+                <span className="compacte-kop">Boodschappen</span>
               </Link>
             </div>
           </div>

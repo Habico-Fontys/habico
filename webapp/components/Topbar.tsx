@@ -50,7 +50,7 @@ export function Topbar() {
           <Settings aria-hidden="true" size={18} strokeWidth={1.8} />
         </Link>
         <Button
-          className="min-h-10 whitespace-nowrap rounded-lg px-3 text-xs sm:px-4"
+          className="min-h-10 whitespace-nowrap rounded-lg px-3 sm:px-4"
           variant="secondary"
           onClick={() => router.push('/login')}
         >

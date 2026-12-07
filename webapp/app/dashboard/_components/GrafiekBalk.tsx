@@ -2,13 +2,12 @@
 
 import { useBinnenkomst } from "../_hooks/useBinnenkomst";
 
-// De hoogte blijft gekoppeld aan de minuten; de balk groeit vanaf de onderkant.
-export function GrafiekBalk({ hoogte }: { hoogte: number }) {
+export function GrafiekBalk({ hoogte, className = "min-h-1.5 rounded-t-xl bg-tangy-blue" }: { hoogte: number; className?: string }) {
   const ref = useBinnenkomst<HTMLDivElement>(true);
   return (
     <div
       ref={ref}
-      className="min-h-1.5 origin-bottom rounded-t-xl bg-tangy-blue transition-[height] duration-700 ease-out motion-reduce:transition-none"
+      className={`origin-bottom transition-[height] duration-700 ease-out motion-reduce:transition-none ${className}`}
       style={{ height: `${hoogte}%` }}
     />
 
