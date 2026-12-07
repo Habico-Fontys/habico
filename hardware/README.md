@@ -26,3 +26,5 @@ Every second the firmware sends `POST $API_URL/api/bin/measurements` with `Autho
 ## Status light
 
 A common-cathode RGB LED shows the fill level: green when empty, orange at half full, red when full. It keeps its colour while the lid is open and turns off on a sensor error. Connect red, green and blue through a resistor each to GPIO20, GPIO21 and GPIO22, and the cathode to GND.
+
+To check the wiring, build with `cargo run --release --features status-light-test`. The LED then lights GPIO20, GPIO21 and GPIO22 for 2 seconds each in turn and logs which pin is on. With a common-cathode LED the logged pin lights up; with a common-anode LED it is the one that turns off.

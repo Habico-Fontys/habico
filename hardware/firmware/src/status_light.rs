@@ -1,4 +1,5 @@
 use defmt::{info, warn};
+use embassy_time::Timer;
 use esp_hal::ledc::LowSpeed;
 use esp_hal::ledc::channel::{Channel, ChannelIFace};
 
@@ -83,7 +84,48 @@ pub async fn show_fill_level(mut light: impl StatusLight, mut fill_levels: FillL
     }
 }
 
+/// Lights one pin at a time to find out how the LED is wired.
+pub async fn cycle_pins(mut light: impl StatusLight) -> ! {
+    let steps = [
+        (
+            "GPIO20 (red)",
+            Rgb {
+                red: 100,
+                ..Rgb::OFF
+            },
+        ),
+        (
+            "GPIO21 (green)",
+            Rgb {
+                green: 100,
+                ..Rgb::OFF
+            },
+        ),
+        (
+            "GPIO22 (blue)",
+            Rgb {
+                blue: 100,
+                ..Rgb::OFF
+            },
+        ),
+    ];
+    loop {
+        for (pin, color) in steps {
+            info!("status light test: {} on", pin);
+            light.show(color);
+            Timer::after_secs(2).await;
+        }
+    }
+}
+
+#[cfg(not(feature = "status-light-test"))]
 #[embassy_executor::task]
 pub async fn status_light_task(light: RgbLed<'static>, fill_levels: FillLevelReceiver) -> ! {
     show_fill_level(light, fill_levels).await
+}
+
+#[cfg(feature = "status-light-test")]
+#[embassy_executor::task]
+pub async fn status_light_task(light: RgbLed<'static>, _fill_levels: FillLevelReceiver) -> ! {
+    cycle_pins(light).await
 }
