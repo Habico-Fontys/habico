@@ -63,6 +63,16 @@ describe('maandoverzicht', () => {
     expect(totaal).toEqual({ stroom: { totaal: 15, aantalDagen: 1 }, gas: { totaal: 2, aantalDagen: 1 } });
   });
 
+  it('formats month names using the selected locale', () => {
+    const { maanden } = maakJaaroverzicht([], vakken, 'en');
+
+    expect(maanden[0]).toMatchObject({
+      label: 'Jan',
+      naam: 'January 2026',
+      vorigeMaand: 'December 2025',
+    });
+  });
+
   it('behoudt nulbedragen en geeft geen vergelijking bij ontbrekende of kosteloze voorgaande dagen', () => {
     const dagen = [
       { datum: '2026-01-01', stroom: 10, gas: 0 },

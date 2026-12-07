@@ -12,7 +12,7 @@ import { useEnergie } from './_hooks/useEnergie';
 export default function EnergiePagina() {
   const huis = useHuidigHuis();
   const { locale } = useLocalization();
-  const { terug, overzicht, verschuif } = useEnergie(huis.id);
+  const { terug, overzicht, verschuif } = useEnergie(huis.id, locale);
   const [gekozenMaand, setGekozenMaand] = useState<string | null>(null);
   const maand = overzicht?.maanden.find(({ begin }) => begin === gekozenMaand);
 

@@ -2,12 +2,14 @@
 
 import { CalendarDays, Flame, X, Zap } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useLocalization } from '@/components/LocalizationProvider';
 import type { Locale } from '@/lib/localization';
 import type { Maand } from '../_lib/maandoverzicht';
 import { Bespaartips } from './Bespaartips';
 import { Maandcijfer } from './Maandcijfer';
 
 export function Maandvenster({ maand, locale, onSluit }: { maand: Maand; locale: Locale; onSluit: () => void }) {
+  const { t } = useLocalization();
   const venster = useRef<HTMLDialogElement>(null);
   const { stroom, gas } = maand.kosten;
   const heeftVergelijking = stroom.verschil !== null || gas.verschil !== null;
@@ -34,7 +36,7 @@ export function Maandvenster({ maand, locale, onSluit }: { maand: Maand; locale:
         <h2 id="energie-maandtitel" className="min-w-0 flex-1 text-xl font-bold capitalize sm:text-2xl">{maand.naam}</h2>
         <button
           type="button"
-          aria-label="Maandoverzicht sluiten"
+          aria-label={t('Maandoverzicht sluiten')}
           onClick={() => venster.current?.close()}
           className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-dashboard-border bg-dashboard-surface text-habico-blue hover:bg-habico-soft-blue focus-visible:outline-2 focus-visible:outline-[var(--blue)]"
         >
@@ -48,7 +50,9 @@ export function Maandvenster({ maand, locale, onSluit }: { maand: Maand; locale:
             <Maandcijfer titel="Gas" kosten={gas} locale={locale} Icoon={Flame} accent="bg-habico-orange/15 text-habico-orange-red" />
           </div>
           {heeftVergelijking && (
-            <p className="text-xs text-habico-blue/75">Kosten per dag met gegevens, vergeleken met {maand.vorigeMaand}.</p>
+            <p className="text-xs text-habico-blue/75">
+              {t('Kosten per dag met gegevens, vergeleken met')} {maand.vorigeMaand}.
+            </p>
           )}
         </div>
         <Bespaartips maand={maand} />

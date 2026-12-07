@@ -6,6 +6,7 @@ import { MessageSquareText } from 'lucide-react';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
+import { useLocalization } from '@/components/LocalizationProvider';
 import {
   isMeldingInvoer, MAX_ONDERWERP, MAX_OMSCHRIJVING, whatsappLink,
   type Huisbaas, type Melding, type MeldingInvoer,
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function MeldingFormulier({ huis, melder, kamer, contactBekend, onBewaar }: Props) {
+  const { t } = useLocalization();
   const [fout, setFout] = useState('');
   const [vervolgLink, setVervolgLink] = useState('');
 
@@ -61,7 +63,16 @@ export function MeldingFormulier({ huis, melder, kamer, contactBekend, onBewaar 
       </h2>
       <p className="text-habico-blue/75 mt-2 text-sm">Beschrijf het probleem. Je melding wordt opgeslagen in deze browser en klaargezet in WhatsApp. Tik daar op Verzenden.</p>
       <p className="text-habico-blue/75 mt-3 text-sm">
-        {melder ? `Melder: ${melder}${kamer ? ` · kamer ${kamer}` : ''}` : <Link className="underline" href="/dashboard/profiel">Vul eerst je naam in bij je profiel.</Link>}
+        {melder ? (
+          <>
+            {t('Melder:')} {melder}
+            {kamer && <> · {t('kamer')} {kamer}</>}
+          </>
+        ) : (
+          <Link className="underline" href="/dashboard/profiel">
+            {t('Vul eerst je naam in bij je profiel.')}
+          </Link>
+        )}
       </p>
       <form className="mt-4 grid gap-4" onSubmit={meld}>
         <Input required label="Onderwerp" name="onderwerp" maxLength={MAX_ONDERWERP} placeholder="Bijvoorbeeld: lekkage in de keuken" />
@@ -69,7 +80,15 @@ export function MeldingFormulier({ huis, melder, kamer, contactBekend, onBewaar 
           Omschrijving
           <textarea required name="omschrijving" maxLength={MAX_OMSCHRIJVING} rows={4} className="border-habico-grey bg-habico-white text-habico-navy-dark focus:border-tangy-blue focus:ring-tangy-blue/10 w-full rounded-xl border px-4 py-3 focus:ring-4 focus:outline-none" />
         </label>
-        {!contactBekend && <p className="text-habico-blue/75 text-sm">Sla eerst de <a href="#huisbaas" className="underline">contactgegevens van de huisbaas</a> op.</p>}
+        {!contactBekend && (
+          <p className="text-habico-blue/75 text-sm">
+            {t('Sla eerst de')}{' '}
+            <a href="#huisbaas" className="underline">
+              {t('contactgegevens van de huisbaas')}
+            </a>{' '}
+            {t('op.')}
+          </p>
+        )}
         <Button type="submit" disabled={!contactBekend || !melder} className="w-fit motion-reduce:transition-none">Melding maken en WhatsApp openen</Button>
       </form>
       {fout && <p role="alert" className="text-red-700 mt-3 text-sm">{fout}</p>}
