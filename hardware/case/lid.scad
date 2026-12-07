@@ -41,6 +41,28 @@ pin_flat = 0.4;
 pin_head_d = 6;
 pin_head_thickness = 1.5;
 
+/* [Sensor] */
+// VL6180X breakout under the lid: sensor in the middle of the board, header row along the
+// 20.5 mm edge, which faces the hinge. Sensor and headers both point down into the bin.
+// 0 puts the board against the back wall, 1 in the middle of the bin.
+sensor_position = 0.45;
+pcb_size = [20.5, 18];
+pcb_thickness = 1.6;
+solder_pin_height = 1.5;
+// The outer header pins and the components sit this close to the side edges, so the rails
+// only grip the strip outside them.
+edge_keepout = 1;
+edge_keepout_clearance = 0.2;
+// Strip along the back edge taken by the header row and its solder pins.
+header_row_depth = 3.5;
+header_reach = 17.2;
+sensor_chip_height = 1;
+solder_pin_clearance = 0.3;
+pcb_clearance = 0.15;
+holder_wall = 1.6;
+detent_d = 1.6;
+detent_depth = 0.25;
+
 $fn = 96;
 eps = 0.01;
 
@@ -58,6 +80,21 @@ axis_y = outer_leg_y1 + knuckle_r + hinge_clearance;
 axis_z = lid_top - knuckle_r;
 
 knuckle_pitch = hinge_width / knuckle_count;
+
+sensor_y = wall_inner_y * (1 - sensor_position);
+pcb_y0 = sensor_y - pcb_size[1] / 2;
+pcb_y1 = sensor_y + pcb_size[1] / 2;
+pcb_top = lid_bottom - solder_pin_clearance - solder_pin_height;
+pcb_bottom = pcb_top - pcb_thickness;
+groove_bottom = pcb_bottom - pcb_clearance;
+groove_top = pcb_top + pcb_clearance;
+holder_bottom = groove_bottom - holder_wall;
+header_width = pcb_size[0] - 2 * edge_keepout;
+rail_inner_x = pcb_size[0] / 2 + pcb_clearance;
+rail_outer_x = rail_inner_x + holder_wall;
+ledge_inner_x = pcb_size[0] / 2 - edge_keepout + edge_keepout_clearance;
+holder_y0 = pcb_y0 - pcb_clearance - holder_wall;
+holder_y1 = pcb_y1 + pcb_clearance + detent_d + 0.5;
 lid_outer_offset = skirt_clearance + skirt_thickness;
 
 if (part == "lid") lid();
@@ -76,7 +113,10 @@ module print_plate() {
 module assembly() {
     translate([0, 0, -bin_height]) demo_bin();
     clip();
-    translate([0, axis_y, axis_z]) rotate([-open_angle, 0, 0]) translate([0, -axis_y, -axis_z]) lid();
+    translate([0, axis_y, axis_z]) rotate([-open_angle, 0, 0]) translate([0, -axis_y, -axis_z]) {
+        lid();
+        % sensor_board();
+    }
     translate([0, axis_y, axis_z]) rotate([0, 90, 0]) pin();
 }
 
@@ -88,6 +128,7 @@ module lid() {
             lid_plate();
             skirt();
             for (i = [1:2:knuckle_count - 1]) lid_knuckle(i);
+            sensor_holder();
         }
         pin_hole(pin_turn_clearance);
     }
@@ -167,6 +208,36 @@ module clip_knuckle(i) {
             translate([0, channel_y1, -clip_leg_depth]) cube([eps, clip_thickness, clip_leg_depth + clip_thickness]);
             translate([0, axis_y, axis_z]) rotate([0, 90, 0]) cylinder(r = knuckle_r, h = eps);
         }
+}
+
+// The board slides in from the hinge side, front edge first, until it hits the closed front
+// ends of the rails, so the headers on its back edge never pass between the rails. The
+// header row spans almost the whole back edge, so the ledge and lip stop in front of it and
+// only the side walls continue. A detent at the back of each rail keeps the board in.
+module sensor_holder() {
+    for (side = [0, 1]) mirror([side, 0, 0]) sensor_rail();
+}
+
+module sensor_rail() {
+    difference() {
+        translate([ledge_inner_x, holder_y0, holder_bottom])
+            cube([rail_outer_x - ledge_inner_x, holder_y1 - holder_y0, lid_bottom - holder_bottom + eps]);
+        translate([ledge_inner_x - eps, pcb_y0 - pcb_clearance, groove_bottom])
+            cube([rail_inner_x - ledge_inner_x + eps, holder_y1 - pcb_y0 + pcb_clearance + eps, groove_top - groove_bottom]);
+        translate([ledge_inner_x - eps, pcb_y1 - header_row_depth, holder_bottom - eps])
+            cube([rail_inner_x - ledge_inner_x + eps, holder_y1 - pcb_y1 + header_row_depth + eps, lid_bottom - holder_bottom]);
+    }
+    translate([rail_inner_x + detent_d / 2 - detent_depth, pcb_y1 + pcb_clearance + detent_d / 2, groove_bottom])
+        cylinder(d = detent_d, h = groove_top - groove_bottom, $fn = 24);
+}
+
+module sensor_board() {
+    translate([0, sensor_y, pcb_bottom]) {
+        translate([-pcb_size[0] / 2, -pcb_size[1] / 2, 0]) cube([pcb_size[0], pcb_size[1], pcb_thickness]);
+        translate([-1.5, -1.5, -sensor_chip_height]) cube([3, 3, sensor_chip_height]);
+        translate([-header_width / 2, pcb_size[1] / 2 - 2.6, -header_reach]) cube([header_width, 2.54, header_reach]);
+        translate([-header_width / 2, pcb_size[1] / 2 - 2.6, pcb_thickness]) cube([header_width, 2.54, solder_pin_height]);
+    }
 }
 
 module knuckle_segment(i, gap) {
