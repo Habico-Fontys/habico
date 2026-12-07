@@ -22,3 +22,7 @@ cargo run --release
 ```
 
 Every second the firmware sends `POST $API_URL/api/bin/measurements` with `Authorization: Bearer $DEVICE_TOKEN` and a JSON body as shown in `docs/firmware-class-diagram.puml`. TLS uses embedded-tls, which needs a server with TLS 1.3 and `TLS_AES_128_GCM_SHA256`, and doesn't verify the server certificate.
+
+## Status light
+
+A common-cathode RGB LED shows the fill level: green when empty, orange at half full, red when full. It keeps its colour while the lid is open and turns off on a sensor error. Connect red, green and blue through a resistor each to GPIO20, GPIO21 and GPIO22, and the cathode to GND.

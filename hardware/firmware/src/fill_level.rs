@@ -1,12 +1,12 @@
 use defmt::{info, warn};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
-use embassy_sync::signal::Signal;
+use embassy_sync::watch::{Receiver, Watch};
 use embassy_time::{Duration, Ticker, Timer, with_timeout};
 use test_tof_sensor::vl6180x::{Error as Vl6180Error, Vl6180x};
-use crate::vl53l7cx::{DistanceMatrix, GRID_SIZE, Vl53l7cx};
 
 use crate::config::MEASURE_INTERVAL;
 use crate::error::SensorError;
+use crate::vl53l7cx::{DistanceMatrix, GRID_SIZE, Vl53l7cx};
 
 const DATA_READY_TIMEOUT: Duration = Duration::from_secs(2);
 const DATA_READY_POLL: Duration = Duration::from_millis(10);
@@ -17,8 +17,15 @@ const VALID_TARGET_STATUSES: [u8; 2] = [VALID_RANGE_STATUS, 9];
 const MIN_VALID_ZONES: usize = GRID_SIZE * GRID_SIZE / 4;
 const LID_OPEN_MARGIN_MM: u16 = 100;
 
-pub static FILL_LEVEL: Signal<CriticalSectionRawMutex, Result<FillLevel, SensorError>> =
-    Signal::new();
+/// The status light awaits changes; logging polls with an anonymous receiver.
+const FILL_LEVEL_RECEIVERS: usize = 1;
+
+pub type FillLevelReading = Result<FillLevel, SensorError>;
+pub type FillLevelReceiver =
+    Receiver<'static, CriticalSectionRawMutex, FillLevelReading, FILL_LEVEL_RECEIVERS>;
+
+pub static FILL_LEVEL: Watch<CriticalSectionRawMutex, FillLevelReading, FILL_LEVEL_RECEIVERS> =
+    Watch::new();
 
 #[derive(Clone, Copy, Debug, defmt::Format)]
 pub struct FillLevel {
@@ -152,16 +159,17 @@ fn fill_percent(distance_mm: u16, bin_depth_mm: u16) -> u8 {
 }
 
 pub async fn measure_fill_level(mut sensor: impl FillLevelSensor) -> ! {
+    let fill_levels = FILL_LEVEL.sender();
     while let Err(error) = sensor.start() {
         warn!("fill level sensor start failed: {}", error);
-        FILL_LEVEL.signal(Err(error));
+        fill_levels.send(Err(error));
         Timer::after(MEASURE_INTERVAL).await;
     }
     info!("fill level sensor ranging");
 
     let mut ticker = Ticker::every(MEASURE_INTERVAL);
     loop {
-        FILL_LEVEL.signal(sensor.read().await);
+        fill_levels.send(sensor.read().await);
         ticker.next().await;
     }
 }

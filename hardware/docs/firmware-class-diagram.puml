@@ -77,9 +77,10 @@ package "fill level" {
   }
 
   class FILL_LEVEL <<static Watch>> {
-    Watch<CriticalSectionRawMutex, Result<FillLevel, SensorError>, 2>
+    Watch<CriticalSectionRawMutex, Result<FillLevel, SensorError>, 1>
     --
-    one receiver for logging, one for the status light
+    receiver for the status light,
+    anon_receiver() for logging
   }
 
   interface FillLevelSensor {
@@ -179,6 +180,7 @@ package "status light" {
     awaits FILL_LEVEL receiver.changed()
     lid open: keep the last colour
     sensor error: light off
+    logs every colour change over defmt
   }
 
   interface StatusLight {
@@ -195,6 +197,8 @@ package "status light" {
   }
 
   class Rgb <<struct>> {
+    duty cycle in percent
+    --
     + red: u8
     + green: u8
     + blue: u8
@@ -204,10 +208,6 @@ package "status light" {
     + fill_level_color(percent: u8): Rgb
     --
     0 % green -> 50 % orange -> 100 % red
-  }
-
-  class MockStatusLight <<mock>> {
-    logs the colour over defmt
   }
 }
 
@@ -241,7 +241,6 @@ FILL_LEVEL ..> logging_task : try_changed()
 FILL_LEVEL ..> status_light_task : changed().await
 status_light_task --> StatusLight
 StatusLight <|.. RgbLed
-StatusLight <|.. MockStatusLight
 status_light_task ..> fill_level_color
 fill_level_color ..> Rgb : creates
 StatusLight ..> Rgb

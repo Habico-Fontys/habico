@@ -8,12 +8,12 @@ use reqwless::client::{HttpClient, TlsConfig, TlsVerify};
 use reqwless::headers::ContentType;
 use reqwless::request::{Method, RequestBuilder};
 use serde::Serialize;
-use crate::vl53l7cx::GRID_SIZE;
 
 use crate::config::{DEVICE_ID, FIRMWARE_VERSION, LOG_INTERVAL};
 use crate::error::SensorError;
 use crate::fill_level::{FILL_LEVEL, FillLevel};
 use crate::network::WIFI_RSSI;
+use crate::vl53l7cx::GRID_SIZE;
 use crate::weight::WEIGHT;
 
 const MEASUREMENTS_PATH: &str = "/api/bin/measurements";
@@ -191,12 +191,13 @@ fn take_value<T>(
 
 pub async fn log_measurements(mut sink: impl MeasurementSink) -> ! {
     let mut wifi_rssi_dbm = 0;
+    let mut fill_levels = FILL_LEVEL.anon_receiver();
     let mut ticker = Ticker::every(LOG_INTERVAL);
     loop {
         ticker.next().await;
         wifi_rssi_dbm = WIFI_RSSI.try_take().unwrap_or(wifi_rssi_dbm);
         let measurement =
-            collect_measurement(WEIGHT.try_take(), FILL_LEVEL.try_take(), wifi_rssi_dbm);
+            collect_measurement(WEIGHT.try_take(), fill_levels.try_changed(), wifi_rssi_dbm);
         match sink.send(&measurement).await {
             Ok(()) => info!("measurement sent"),
             Err(error) => warn!("sending measurement failed: {}", error),

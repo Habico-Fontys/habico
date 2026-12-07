@@ -10,13 +10,20 @@
 use embassy_executor::Spawner;
 use embassy_net::StackResources;
 use esp_hal::clock::CpuClock;
+use esp_hal::gpio::{AnyPin, DriveMode};
 use esp_hal::interrupt::software::SoftwareInterruptControl;
+use esp_hal::ledc::channel::{self, ChannelIFace};
+use esp_hal::ledc::timer::{self, TimerIFace};
+use esp_hal::ledc::{LSGlobalClkSource, Ledc, LowSpeed};
 use esp_hal::rng::Rng;
+use esp_hal::time::Rate;
 use esp_hal::timer::timg::TimerGroup;
 use firmware::config::{API_URL, BIN_DEPTH_MM, DEVICE_TOKEN};
+use firmware::fill_level::FILL_LEVEL;
 use firmware::logging::{ApiClient, TLS_READ_BUFFER_SIZE, TLS_WRITE_BUFFER_SIZE, logging_task};
 use firmware::mock::{MockScale, MockVl53l7cx, mock_scale_task, mock_vl53l7cx_task};
 use firmware::network::{net_task, wifi_task};
+use firmware::status_light::{RgbLed, status_light_task};
 use panic_rtt_target as _;
 use static_cell::{ConstStaticCell, StaticCell};
 
@@ -28,6 +35,7 @@ esp_bootloader_esp_idf::esp_app_desc!();
 const NET_SOCKETS: usize = 3;
 
 static NET_RESOURCES: StaticCell<StackResources<NET_SOCKETS>> = StaticCell::new();
+static STATUS_LIGHT_TIMER: StaticCell<timer::Timer<'static, LowSpeed>> = StaticCell::new();
 static TLS_READ_BUFFER: ConstStaticCell<[u8; TLS_READ_BUFFER_SIZE]> =
     ConstStaticCell::new([0; TLS_READ_BUFFER_SIZE]);
 static TLS_WRITE_BUFFER: ConstStaticCell<[u8; TLS_WRITE_BUFFER_SIZE]> =
@@ -60,6 +68,33 @@ async fn main(spawner: Spawner) -> ! {
     let sw_interrupt = SoftwareInterruptControl::new(peripherals.SW_INTERRUPT);
     esp_rtos::start(timg0.timer0, sw_interrupt.software_interrupt0);
 
+    let mut ledc = Ledc::new(peripherals.LEDC);
+    ledc.set_global_slow_clock(LSGlobalClkSource::APBClk);
+    let light_timer = STATUS_LIGHT_TIMER.init(ledc.timer::<LowSpeed>(timer::Number::Timer0));
+    light_timer
+        .configure(timer::config::Config {
+            duty: timer::config::Duty::Duty8Bit,
+            clock_source: timer::LSClockSource::APBClk,
+            frequency: Rate::from_khz(1),
+        })
+        .expect("invalid status light timer config");
+    let status_light_channel = |number, pin: AnyPin<'static>| {
+        let mut channel = ledc.channel::<LowSpeed>(number, pin);
+        channel
+            .configure(channel::config::Config {
+                timer: light_timer,
+                duty_pct: 0,
+                drive_mode: DriveMode::PushPull,
+            })
+            .expect("invalid status light channel config");
+        channel
+    };
+    let status_light = RgbLed::new(
+        status_light_channel(channel::Number::Channel0, peripherals.GPIO20.into()),
+        status_light_channel(channel::Number::Channel1, peripherals.GPIO21.into()),
+        status_light_channel(channel::Number::Channel2, peripherals.GPIO22.into()),
+    );
+
     let (wifi_controller, interfaces) = esp_radio::wifi::new(peripherals.WIFI, Default::default())
         .expect("Failed to initialize Wi-Fi controller");
     let rng = Rng::new();
@@ -89,6 +124,12 @@ async fn main(spawner: Spawner) -> ! {
             .expect("mock_vl53l7cx_task already spawned"),
     );
     spawner.spawn(logging_task(api_client).expect("logging_task already spawned"));
+    let fill_levels = FILL_LEVEL
+        .receiver()
+        .expect("FILL_LEVEL has a receiver for the status light");
+    spawner.spawn(
+        status_light_task(status_light, fill_levels).expect("status_light_task already spawned"),
+    );
 
     loop {
         embassy_time::Timer::after_secs(3600).await;
