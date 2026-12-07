@@ -32,6 +32,10 @@ describe("parseMeting", () => {
     });
   });
 
+  it("clamps a negative weight to zero", () => {
+    expect(parseMeting({ weightGrams: -368.5 })?.weightGrams).toBe(0);
+  });
+
   it("rejects malformed values", () => {
     expect(parseMeting(null)).toBeNull();
     expect(parseMeting({ weightGrams: "10" })).toBeNull();
