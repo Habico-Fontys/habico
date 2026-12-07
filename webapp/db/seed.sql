@@ -121,7 +121,8 @@ CREATE TABLE public.propertie (
     square_meters numeric,
     rental_price numeric,
     adress character varying,
-    access_code character varying(20)
+    access_code character varying(20),
+    bin_id integer
 );
 
 
@@ -279,6 +280,7 @@ CREATE VIEW public.view_warning_overview AS
 --
 
 COPY public.bin (bin_id, propertie_id, measurement_id) FROM stdin;
+1	1	3
 \.
 
 
@@ -1336,6 +1338,7 @@ COPY public.energy (energy_id, propertie_id, year, month, gas_bill, electricity_
 
 COPY public.measurement (measurement_id, lid_status, weight, depth, fullness, fullness_rgb, measured_at, propertie_id, bin_id) FROM stdin;
 2	\N	\N	\N	\N	\N	\N	\N	\N
+3	\N	\N	\N	\N	\N	\N	\N	1
 \.
 
 
@@ -1343,27 +1346,27 @@ COPY public.measurement (measurement_id, lid_status, weight, depth, fullness, fu
 -- Data for Name: propertie; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.propertie (propertie_id, city, rooms_available, square_meters, rental_price, adress, access_code) FROM stdin;
-1	Amsterdam	3	80	500	Keizersgracht 123	SH-EF88934B
-2	Amsterdam	2	65	450	Prinsengracht 456	SH-16DF0743
-4	Amsterdam	1	45	400	Singel 101	SH-3104FF57
-5	Amsterdam	3	75	550	Damstraat 12	SH-55155CA9
-8	Amsterdam	1	40	420	Jordaan 78	SH-24E20278
-14	Rotterdam	1	40	400	Erasmusbrug 33	SH-DF1E50C8
-16	Groningen	2	70	420	Vismarkt 5	SH-B1E023F0
-17	Groningen	1	50	380	Folkingestraat 11	SH-859BFB33
-3	Amsterdam	3	100	600	Herengracht 789	SH-11A93CC0
-6	Amsterdam	1	60	480	Leidseplein 34	SH-AE12BE9B
-7	Amsterdam	3	55	470	Rembrandtplein 56	SH-BB33CA1D
-9	Amsterdam	1	70	520	Vondelparklaan 90	SH-4CF439A6
-10	Amsterdam	1	50	460	Oudezijds	SH-76627AA8
-11	Rotterdam	2	75	480	Coolsingel 1	SH-4BD8B9F8
-12	Rotterdam	1	60	450	Blaak 10	SH-6F51519C
-13	Rotterdam	3	55	430	Witte de Withstraat 22	SH-9187DB80
-15	Rotterdam	1	65	470	Kop van Zuid 44	SH-C51DB66C
-18	Groningen	1	80	500	Grote Markt 20	SH-09DDC886
-19	Groningen	3	60	450	Herestraat 30	SH-9C447840
-20	Groningen	1	75	480	Hoornsemeerweg 55	SH-7D1C112A
+COPY public.propertie (propertie_id, city, rooms_available, square_meters, rental_price, adress, access_code, bin_id) FROM stdin;
+1	Amsterdam	3	80	500	Keizersgracht 123	SH-EF88934B	1
+2	Amsterdam	2	65	450	Prinsengracht 456	SH-16DF0743	1
+4	Amsterdam	1	45	400	Singel 101	SH-3104FF57	1
+5	Amsterdam	3	75	550	Damstraat 12	SH-55155CA9	1
+8	Amsterdam	1	40	420	Jordaan 78	SH-24E20278	1
+14	Rotterdam	1	40	400	Erasmusbrug 33	SH-DF1E50C8	1
+16	Groningen	2	70	420	Vismarkt 5	SH-B1E023F0	1
+17	Groningen	1	50	380	Folkingestraat 11	SH-859BFB33	1
+3	Amsterdam	3	100	600	Herengracht 789	SH-11A93CC0	1
+6	Amsterdam	1	60	480	Leidseplein 34	SH-AE12BE9B	1
+7	Amsterdam	3	55	470	Rembrandtplein 56	SH-BB33CA1D	1
+9	Amsterdam	1	70	520	Vondelparklaan 90	SH-4CF439A6	1
+10	Amsterdam	1	50	460	Oudezijds	SH-76627AA8	1
+11	Rotterdam	2	75	480	Coolsingel 1	SH-4BD8B9F8	1
+12	Rotterdam	1	60	450	Blaak 10	SH-6F51519C	1
+13	Rotterdam	3	55	430	Witte de Withstraat 22	SH-9187DB80	1
+15	Rotterdam	1	65	470	Kop van Zuid 44	SH-C51DB66C	1
+18	Groningen	1	80	500	Grote Markt 20	SH-09DDC886	1
+19	Groningen	3	60	450	Herestraat 30	SH-9C447840	1
+20	Groningen	1	75	480	Hoornsemeerweg 55	SH-7D1C112A	1
 \.
 
 
@@ -1472,35 +1475,35 @@ COPY public.room_student (room_id, student_id, start_year, end_year) FROM stdin;
 --
 
 COPY public.student (student_id, first_name, last_name, email, phone, password, username) FROM stdin;
-101	Emma	Johnson	emma.johnson@xyzmail.com	+12 34 567 890	\N	\N
-205	James	Smith	james.smith@abcmail.com	+1 9876543210	\N	\N
-102	Olivia	Williams	olivia.williams@randommail.com	+134 67985 201	\N	\N
-206	Liam	Brown	liam.brown@domainmail.com	+1 777 000777	\N	\N
-103	Sophia	Jones	sophia.jones@othermail.com	+165 43210 890	\N	\N
-207	William	Davis	william.davis@nonexistent.com\n	+1888 555 5888\n	\N	\N
-104	Isabella	Miller	isabella.miller@nomail.com\n	+1234 4321 560\n	\N	\N
-105	Ethan	Wilson	ethan.wilson@somemail.com\n	+1 9876543210\n	\N	\N
-208	Oliver	Moore	oliver.moore@randommail.com\n	+199 99999 9999\n	\N	\N
-106	Ava	Taylor	ava.taylor@nonexistentmail.com\n	+1666 666 666\n	\N	\N
-107	Amelia	Anderson	amelia.anderson@domainmail.com\n	+155 55 55 555\n	\N	\N
-209	Michael	Thomas	michael.thomas@xyzmail.com\n	+144 4444 444\n	\N	\N
-108	Sophia	White	sophia.white@randommail.com\n	+1 777 777 7777\n	\N	\N
-109	Matthew	Harris	matthew.harris@nomail.com\n	+1888 888 8888\n	\N	\N
-110	Charlotte	Clark	charlotte.clark@othermail.com\n	+1 999 999 9999\n	\N	\N
-111	Daniel	Lewis	daniel.lewis@nonexistent.com\n	+123 4567 890\n	\N	\N
-210	Emily	King	emily.king@somemail.com\n	+134 6798 520\n	\N	\N
-112	Sebastiaan	Walker	sebastian.walker@xyzmail.com\n	+165 43 218 90\n	\N	\N
-113	Harper	Hall	harper.hall@randommail.com\n	+1234 432 156\n	\N	\N
-211	Mia	Allen	mia.allen@domainmail.com\n	+1 987654 321\n	\N	\N
-114	David	Young	david.young@othermail.com\n	+1 777 777 1777\n	\N	\N
-115	Ella	Hill	ella.hill@nonexistentmail.com\n	+155 555 5555\n	\N	\N
-116	Joseph	Scott	joseph.scott@randommail.com\n	+144 444 4444\n	\N	\N
-212	Abigail	Carter	abigail.carter@xyzmail.com\n	+12 345 678 90\n	\N	\N
-117	William	Adams	william.adams@domainmail.com\n	+134 679 8520\n	\N	\N
-118	Emma	Parker	emma.parker@somemail.com\n	+165 43 21 890\n	\N	\N
-119	Charlotte	Watson	charlotte.watson@randommail.com\n	+12 34 432 156\n	\N	\N
-213	Oliver	Brooks	oliver.brooks@othermail.com\n	+1 98765 4321\n	\N	\N
-120	Ava	Evans	ava.evans@nonexistent.com\n	+17777 777 777\n	\N	\N
+101	Emma	Johnson	emma.johnson@xyzmail.com	+12 34 567 890	Demo-Emma101!	emma.johnson101
+205	James	Smith	james.smith@abcmail.com	+1 9876543210	Demo-James205!	james.smith205
+102	Olivia	Williams	olivia.williams@randommail.com	+134 67985 201	Demo-Olivia102!	olivia.williams102
+206	Liam	Brown	liam.brown@domainmail.com	+1 777 000777	Demo-Liam206!	liam.brown206
+103	Sophia	Jones	sophia.jones@othermail.com	+165 43210 890	Demo-Sophia103!	sophia.jones103
+207	William	Davis	william.davis@nonexistent.com\n	+1888 555 5888\n	Demo-William207!	william.davis207
+104	Isabella	Miller	isabella.miller@nomail.com\n	+1234 4321 560\n	Demo-Isabella104!	isabella.miller104
+105	Ethan	Wilson	ethan.wilson@somemail.com\n	+1 9876543210\n	Demo-Ethan105!	ethan.wilson105
+208	Oliver	Moore	oliver.moore@randommail.com\n	+199 99999 9999\n	Demo-Oliver208!	oliver.moore208
+106	Ava	Taylor	ava.taylor@nonexistentmail.com\n	+1666 666 666\n	Demo-Ava106!	ava.taylor106
+107	Amelia	Anderson	amelia.anderson@domainmail.com\n	+155 55 55 555\n	Demo-Amelia107!	amelia.anderson107
+209	Michael	Thomas	michael.thomas@xyzmail.com\n	+144 4444 444\n	Demo-Michael209!	michael.thomas209
+108	Sophia	White	sophia.white@randommail.com\n	+1 777 777 7777\n	Demo-Sophia108!	sophia.white108
+109	Matthew	Harris	matthew.harris@nomail.com\n	+1888 888 8888\n	Demo-Matthew109!	matthew.harris109
+110	Charlotte	Clark	charlotte.clark@othermail.com\n	+1 999 999 9999\n	Demo-Charlotte110!	charlotte.clark110
+111	Daniel	Lewis	daniel.lewis@nonexistent.com\n	+123 4567 890\n	Demo-Daniel111!	daniel.lewis111
+210	Emily	King	emily.king@somemail.com\n	+134 6798 520\n	Demo-Emily210!	emily.king210
+112	Sebastiaan	Walker	sebastian.walker@xyzmail.com\n	+165 43 218 90\n	Demo-Sebastiaan112!	sebastiaan.walker112
+113	Harper	Hall	harper.hall@randommail.com\n	+1234 432 156\n	Demo-Harper113!	harper.hall113
+211	Mia	Allen	mia.allen@domainmail.com\n	+1 987654 321\n	Demo-Mia211!	mia.allen211
+114	David	Young	david.young@othermail.com\n	+1 777 777 1777\n	Demo-David114!	david.young114
+115	Ella	Hill	ella.hill@nonexistentmail.com\n	+155 555 5555\n	Demo-Ella115!	ella.hill115
+116	Joseph	Scott	joseph.scott@randommail.com\n	+144 444 4444\n	Demo-Joseph116!	joseph.scott116
+212	Abigail	Carter	abigail.carter@xyzmail.com\n	+12 345 678 90\n	Demo-Abigail212!	abigail.carter212
+117	William	Adams	william.adams@domainmail.com\n	+134 679 8520\n	Demo-William117!	william.adams117
+118	Emma	Parker	emma.parker@somemail.com\n	+165 43 21 890\n	Demo-Emma118!	emma.parker118
+119	Charlotte	Watson	charlotte.watson@randommail.com\n	+12 34 432 156\n	Demo-Charlotte119!	charlotte.watson119
+213	Oliver	Brooks	oliver.brooks@othermail.com\n	+1 98765 4321\n	Demo-Oliver213!	oliver.brooks213
+120	Ava	Evans	ava.evans@nonexistent.com\n	+17777 777 777\n	Demo-Ava120!	ava.evans120
 \.
 
 
@@ -1531,7 +1534,7 @@ COPY public.task (task_id, propertie_id, student_id, task_name, description, due
 -- Name: bin_measurement_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.bin_measurement_id_seq', 2, true);
+SELECT pg_catalog.setval('public.bin_measurement_id_seq', 3, true);
 
 
 --
@@ -1719,11 +1722,19 @@ CREATE TRIGGER trigger_generate_access_code BEFORE INSERT ON public.propertie FO
 
 
 --
+-- Name: bin fk_bin_measurement; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bin
+    ADD CONSTRAINT fk_bin_measurement FOREIGN KEY (measurement_id) REFERENCES public.measurement(measurement_id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
 -- Name: bin fk_bin_propertie; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.bin
-    ADD CONSTRAINT fk_bin_propertie FOREIGN KEY (propertie_id) REFERENCES public.propertie(propertie_id) NOT VALID;
+    ADD CONSTRAINT fk_bin_propertie FOREIGN KEY (propertie_id) REFERENCES public.propertie(propertie_id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --
@@ -1739,7 +1750,15 @@ ALTER TABLE ONLY public.energy
 --
 
 ALTER TABLE ONLY public.measurement
-    ADD CONSTRAINT fk_measurement_bin FOREIGN KEY (bin_id) REFERENCES public.bin(bin_id) NOT VALID;
+    ADD CONSTRAINT fk_measurement_bin FOREIGN KEY (bin_id) REFERENCES public.bin(bin_id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: propertie fk_propertie_bin; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.propertie
+    ADD CONSTRAINT fk_propertie_bin FOREIGN KEY (bin_id) REFERENCES public.bin(bin_id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --
