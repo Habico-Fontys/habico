@@ -404,7 +404,7 @@ export default function MobileNav() {
               aria-expanded={open}
               aria-controls="meer-menu"
               aria-label={open ? "Sluit menu" : "Meer pagina's"}
-              className="absolute left-1/2 top-0 z-20 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-fire-orange text-habico-navy-dark shadow-lg ring-4 ring-habico-grey transition active:scale-95"
+              className="absolute left-1/2 top-0 z-20 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-fire-orange text-white shadow-lg ring-4 ring-habico-grey transition active:scale-95"
             >
               <Plus
                 size={26}

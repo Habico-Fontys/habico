@@ -6,15 +6,9 @@ import { Logo } from "@/components/Logo";
 import { LoginForm } from "@/components/LoginForm";
 import "./LoginPage.css";
 
-// Vervang je bestaande LoginPage-component door dit bestand.
-// Zowel een named als default export is beschikbaar voor je huidige imports.
-// Logo en LoginForm blijven bestaan: de inloglogica wordt niet vervangen.
-
-// ---------- Routes en API-koppeling ----------
+// ---------- Routes and API ----------
 const LOGIN_URL = "/login"; // Zet op "/" als jullie login op de homepage staat.
 const REGISTRATIE_URL = "/registreren";
-// Vul hier pas jullie bestaande registratie-endpoint in.
-// Zonder endpoint worden geen wachtwoorden verstuurd of accounts nagebootst.
 const REGISTRATIE_ENDPOINT: string | null = null;
 
 function RegistratieForm() {

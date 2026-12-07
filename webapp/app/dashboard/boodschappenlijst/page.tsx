@@ -14,6 +14,7 @@ import AanbiedingenBanner from "../../../components/AanbiedingenBanner";
 import { useLocalStorageValue } from "@/hooks/useLocalStorageValue";
 import { useLocalization } from "@/components/LocalizationProvider";
 import { euro } from "../_lib/euro";
+import { Boodschappenkaart, Boodschappentegel } from "./_components/Boodschappenkaart";
 import {
   BEGIN_BOODSCHAPPEN_DATA,
   BOODSCHAPPEN_OPSLAG,
@@ -26,22 +27,6 @@ type Sectie = "lijst" | "budget" | "inleg" | "aanbiedingen";
 const initialen = (naam: string) => naam.slice(0, 2).toUpperCase();
 
 // ---------- Herbruikbare onderdelen ----------
-function Card({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <section
-      className={`rounded-3xl border border-[var(--line)] bg-habico-white p-4 sm:p-6 ${className}`}
-    >
-      {children}
-    </section>
-  );
-}
-
 function Avatar({ naam }: { naam: string }) {
   return (
     <span
@@ -245,41 +230,18 @@ export default function BoodschappenlijstPage() {
             label: "Aanbiedingen",
             value: "Slim inkopen",
             detail: "Bekijk supermarkten",
-            accent: "bg-fire-orange text-habico-navy-dark",
+            accent: "bg-fire-orange text-white",
             icon: <Tag size={24} strokeWidth={2} />,
           },
-        ].map((tegel) => {
-          const geopend = openSectie === tegel.id;
-          return (
-            <button
-              key={tegel.id}
-              type="button"
-              onClick={() => sectieWisselen(tegel.id)}
-              aria-expanded={geopend}
-              className={`min-h-36 rounded-3xl p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-40 sm:p-5 ${tegel.accent} ${
-                geopend ? "ring-2 ring-habico-navy ring-offset-2" : ""
-              }`}
-            >
-              <span className="flex items-start justify-between gap-2">
-                <span className="text-2xl" aria-hidden="true">
-                  {tegel.icon}
-                </span>
-                <span className="text-lg leading-none" aria-hidden="true">
-                  {geopend ? "−" : "+"}
-                </span>
-              </span>
-              <span className="mt-5 block text-xs font-semibold uppercase tracking-[0.12em] opacity-70">
-                {tegel.label}
-              </span>
-              <span className="mt-1 block truncate text-lg font-bold sm:text-xl">
-                {tegel.value}
-              </span>
-              <span className="mt-1 block truncate text-xs opacity-70">
-                {tegel.detail}
-              </span>
-            </button>
-          );
-        })}
+        ].map((tegel) => (
+          <Boodschappentegel
+            key={tegel.id}
+            tegel={tegel}
+            geopend={openSectie === tegel.id}
+            gedempt={tegel.id !== "aanbiedingen"}
+            onKlik={() => sectieWisselen(tegel.id)}
+          />
+        ))}
       </section>
 
       <div className="hidden sm:block">
@@ -293,7 +255,7 @@ export default function BoodschappenlijstPage() {
 
       {/* Formulier (alleen zichtbaar na klik) */}
       {toonFormulier && (
-        <Card className="mt-6 p-4 sm:p-6">
+        <Boodschappenkaart className="mt-6">
           <form onSubmit={productToevoegen} className="grid gap-3 sm:grid-cols-2">
             <input
               value={naam}
@@ -330,7 +292,7 @@ export default function BoodschappenlijstPage() {
               Toevoegen aan de lijst
             </button>
           </form>
-        </Card>
+        </Boodschappenkaart>
       )}
 
       {/* Details van de gekozen tegel */}
@@ -340,8 +302,8 @@ export default function BoodschappenlijstPage() {
         } sm:grid`}
       >
         {/* Linker kolom: de lijst */}
-        <Card
-          className={`p-4 sm:p-6 ${
+        <Boodschappenkaart
+          className={`${
             openSectie === "lijst" ? "block" : "hidden"
           } sm:block`}
         >
@@ -429,7 +391,7 @@ export default function BoodschappenlijstPage() {
             <span className="text-habico-blue/70">Nog op de lijst</span>
             <span className="text-lg font-bold">{euro(nogOpDeLijst, locale)}</span>
           </div>
-        </Card>
+        </Boodschappenkaart>
 
         {/* Rechter kolom */}
         <div
@@ -438,8 +400,9 @@ export default function BoodschappenlijstPage() {
           } sm:block`}
         >
           {/* Budget-card */}
-          <section
-            className={`rounded-3xl bg-tangy-blue p-5 text-white sm:p-6 ${
+          <Boodschappenkaart
+            variant="budget"
+            className={`${
               openSectie === "budget" ? "block" : "hidden"
             } sm:block`}
           >
@@ -457,7 +420,7 @@ export default function BoodschappenlijstPage() {
 
             <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/25">
               <div
-                className="h-full rounded-full bg-habico-orange transition-all"
+                className="h-full rounded-full bg-habico-orange motion-safe:transition-[width] motion-safe:duration-700 motion-safe:ease-out"
                 style={{ width: `${budgetPercentage}%` }}
               />
             </div>
@@ -466,11 +429,11 @@ export default function BoodschappenlijstPage() {
               <span>Uitgegeven {euro(uitgegeven, locale)}</span>
               <span>Ingelegd {euro(ingelegd, locale)}</span>
             </div>
-          </section>
+          </Boodschappenkaart>
 
           {/* Inleg-card */}
-          <Card
-            className={`p-4 sm:p-6 ${
+          <Boodschappenkaart
+            className={`${
               openSectie === "inleg" ? "block" : "hidden"
             } sm:block`}
           >
@@ -606,7 +569,7 @@ export default function BoodschappenlijstPage() {
                 </div>
               )}
             </div>
-          </Card>
+          </Boodschappenkaart>
         </div>
       </div>
     </main>

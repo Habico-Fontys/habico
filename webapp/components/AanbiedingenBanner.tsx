@@ -92,11 +92,11 @@ export default function AanbiedingenBanner() {
   return (
     <section
       aria-label="Supermarktaanbiedingen"
-      className="relative mt-8 overflow-hidden rounded-3xl bg-habico-orange p-4 text-habico-navy-dark sm:p-6 lg:p-8"
+      className="relative mt-8 overflow-hidden rounded-3xl bg-habico-orange p-4 text-white sm:p-6 lg:p-8"
     >
       {/* Decoratieve cirkels */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-habico-orange-red /40" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 size-56 rounded-full bg-habico-orange-red /50" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-habico-orange-red/15" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 size-56 rounded-full bg-habico-orange-red/15" />
 
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center">
         {/* Links: huisje met winkelwagen en uitleg */}
@@ -146,8 +146,8 @@ export default function AanbiedingenBanner() {
                     {s.naam.slice(0, 2).toUpperCase()}
                   </span>
                   <span className="leading-tight">
-                    <span className="block font-semibold">{s.naam}</span>
-                    <span className="flex items-center gap-1 text-xs text-tangy-blue">
+                    <span className="block font-semibold text-habico-navy-dark">{s.naam}</span>
+                    <span className="flex items-center gap-1 text-xs text-[var(--blue)]">
                       {s.label}
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </span>
@@ -174,7 +174,7 @@ export default function AanbiedingenBanner() {
                   setFout("");
                 }}
                 aria-expanded={toonFormulier}
-                className="flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-habico-navy-dark/60 px-3 py-3 transition hover:bg-habico-white/30 sm:w-auto sm:px-4"
+                className="flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white px-3 py-3 text-white transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:w-auto sm:px-4"
               >
                 {toonFormulier ? <X size={18} /> : <Plus size={18} />}
                 {toonFormulier ? "Sluiten" : "Supermarkt toevoegen"}
