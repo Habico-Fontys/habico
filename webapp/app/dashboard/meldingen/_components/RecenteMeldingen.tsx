@@ -1,9 +1,15 @@
 import { Card } from '@/components/Card';
+import { useLocalization } from '@/components/LocalizationProvider';
 import { whatsappLink, type Huisbaas, type Melding } from '../_lib/meldingen';
 
-const datum = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Amsterdam' });
-
 export function RecenteMeldingen({ meldingen, huisbaas, huis }: { meldingen: Melding[]; huisbaas: Huisbaas | null; huis: string }) {
+  const { locale } = useLocalization();
+  const datum = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Europe/Amsterdam',
+  });
+
   return (
     <Card>
       <h2 className="text-dashboard-ink onderdeelkop">Recente meldingen</h2>

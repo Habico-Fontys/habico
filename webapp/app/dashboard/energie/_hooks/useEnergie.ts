@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { useVandaag } from '@/app/dashboard/_hooks/useVandaag';
+import type { Locale } from '@/lib/localization';
 import { voorbeeldEnergie } from '../data';
 import { energiePeriode, woningDatum } from '../_lib/energie';
 import { maakJaaroverzicht, vorigeMaandBegin } from '../_lib/maandoverzicht';
 
-export function useEnergie(huisId: string) {
+export function useEnergie(huisId: string, locale: Locale) {
   const [terug, setTerug] = useState(0);
   const vandaag = useVandaag();
   const datum = vandaag && woningDatum(vandaag);
@@ -18,7 +19,7 @@ export function useEnergie(huisId: string) {
   return {
     terug,
     overzicht: bereik && gegevens ? {
-      ...maakJaaroverzicht(gegevens.dagen, bereik.vakken),
+      ...maakJaaroverzicht(gegevens.dagen, bereik.vakken, locale),
       jaar: bereik.titel,
       graden: gegevens.graden,
     } : null,

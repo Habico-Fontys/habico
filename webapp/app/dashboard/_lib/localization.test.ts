@@ -22,6 +22,14 @@ describe('localization', () => {
     expect(translateText('Opslaan', locale)).toBe(expected);
   });
 
+  it('translates labels and messages from the newer dashboard pages', () => {
+    expect(translateText('Stroomkosten per maand', 'en')).toBe('Electricity costs per month');
+    expect(translateText('Melding opslaan in deze browser is mislukt.', 'en')).toBe(
+      'Could not save the report in this browser.',
+    );
+    expect(translateText('dag met gegevens', 'en')).toBe('day with data');
+  });
+
   it('preserves Dutch and leaves unknown or user-provided text unchanged', () => {
     expect(translateText('Opslaan', 'nl')).toBe('Opslaan');
     expect(translateText('Mila', 'en')).toBe('Mila');

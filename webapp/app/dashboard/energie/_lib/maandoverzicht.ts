@@ -1,4 +1,5 @@
-import { formatteerMaand, telKosten, verschuifDatum, type Dagkosten, type Energiekosten, type Vak } from './energie';
+import type { Locale } from '@/lib/localization';
+import { telKosten, verschuifDatum, type Dagkosten, type Energiekosten, type Vak } from './energie';
 
 const kosten = (dagen: Dagkosten[]) => ({ stroom: telKosten(dagen, 'stroom'), gas: telKosten(dagen, 'gas') });
 
@@ -22,7 +23,7 @@ function vergelijk(huidig: Kostentotaal, vorig: Kostentotaal): Maandkosten {
   return { ...huidig, verschil: Math.round((verhouding - 1) * 100) };
 }
 
-export function maakJaaroverzicht(dagen: Dagkosten[], vakken: Vak[]) {
+export function maakJaaroverzicht(dagen: Dagkosten[], vakken: Vak[], locale: Locale = 'nl') {
   const perMaand = new Map<string, Dagkosten[]>();
   for (const dag of dagen) {
     const begin = `${dag.datum.slice(0, 7)}-01`;
@@ -31,6 +32,13 @@ export function maakJaaroverzicht(dagen: Dagkosten[], vakken: Vak[]) {
     perMaand.set(begin, lijst);
   }
 
+  const korteMaand = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
+  const maandMetJaar = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  const datum = (value: string) => new Date(`${value}T00:00:00Z`);
   const maanden: Maand[] = vakken.map((vak) => {
     const beginVorigeMaand = vorigeMaandBegin(vak.begin);
     const huidig = kosten(perMaand.get(vak.begin) ?? []);
@@ -38,8 +46,9 @@ export function maakJaaroverzicht(dagen: Dagkosten[], vakken: Vak[]) {
 
     return {
       ...vak,
-      naam: formatteerMaand(vak.begin),
-      vorigeMaand: formatteerMaand(beginVorigeMaand),
+      label: korteMaand.format(datum(vak.begin)),
+      naam: maandMetJaar.format(datum(vak.begin)),
+      vorigeMaand: maandMetJaar.format(datum(beginVorigeMaand)),
       kosten: { stroom: vergelijk(huidig.stroom, vorig.stroom), gas: vergelijk(huidig.gas, vorig.gas) },
     };
   });

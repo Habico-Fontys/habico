@@ -1,4 +1,5 @@
 import { Flame, Zap } from 'lucide-react';
+import { useLocalization } from '@/components/LocalizationProvider';
 import type { Locale } from '@/lib/localization';
 import { GrafiekBalk } from '../../_components/GrafiekBalk';
 import { OplopendGetal } from '../../_components/OplopendGetal';
@@ -31,9 +32,12 @@ type Props = {
 };
 
 export function Kostenkaart({ maanden, jaarkosten, soort, locale, onOpenMaand }: Props) {
-  const { titel, Icoon, icoonStijl, balkStijl } = soorten[soort];
+  const { t } = useLocalization();
+  const { Icoon, icoonStijl, balkStijl } = soorten[soort];
+  const titel = t(soort === 'stroom' ? 'Stroomkosten' : 'Gaskosten');
   const { totaal, aantalDagen } = jaarkosten;
   const maximum = Math.max(1, ...maanden.map((maand) => maand.kosten[soort].totaal ?? 0));
+  const maandlabel = t(soort === 'stroom' ? 'Stroomkosten per maand' : 'Gaskosten per maand');
 
   return (
     <Energiekaart className="min-w-0">
@@ -50,17 +54,19 @@ export function Kostenkaart({ maanden, jaarkosten, soort, locale, onOpenMaand }:
           <p className="mt-4 text-3xl font-semibold tabular-nums sm:text-4xl">
             <OplopendGetal waarde={totaal} bedrag />
           </p>
-          <p className="mt-1 text-xs text-dashboard-muted">{aantalDagen} {aantalDagen === 1 ? 'dag' : 'dagen'} met gegevens</p>
+          <p className="mt-1 text-xs text-dashboard-muted">
+            {aantalDagen} {t(aantalDagen === 1 ? 'dag met gegevens' : 'dagen met gegevens')}
+          </p>
         </>
       )}
       <ul
-        aria-label={`${titel} per maand`}
+        aria-label={maandlabel}
         className="mt-5 grid gap-1 overflow-x-auto rounded-2xl bg-dashboard-soft-surface p-3"
         style={{ gridTemplateColumns: `repeat(${maanden.length}, minmax(1.625rem, 1fr))` }}
       >
         {maanden.map((maand) => {
           const bedrag = maand.kosten[soort].totaal;
-          const waarde = bedrag === null ? 'Geen bedrag beschikbaar' : euro(bedrag, locale);
+          const waarde = bedrag === null ? t('Geen bedrag beschikbaar') : euro(bedrag, locale);
           const naam = `${maand.naam} · ${titel}, ${waarde}`;
           return (
             <li key={maand.begin} className="relative min-w-0 rounded-lg text-center hover:bg-habico-soft-blue focus-within:bg-habico-soft-blue">
