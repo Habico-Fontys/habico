@@ -169,7 +169,11 @@ pub async fn measure_fill_level(mut sensor: impl FillLevelSensor) -> ! {
 
     let mut ticker = Ticker::every(MEASURE_INTERVAL);
     loop {
-        fill_levels.send(sensor.read().await);
+        let reading = sensor.read().await;
+        if let Err(error) = reading {
+            warn!("fill level reading failed: {}", error);
+        }
+        fill_levels.send(reading);
         ticker.next().await;
     }
 }

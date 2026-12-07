@@ -1,9 +1,12 @@
 use defmt::{info, warn};
-use embassy_time::Timer;
+use embassy_time::{Duration, Instant, Timer};
 use esp_hal::ledc::LowSpeed;
 use esp_hal::ledc::channel::{Channel, ChannelIFace};
 
 use crate::fill_level::FillLevelReceiver;
+
+/// The VL6180X fails single readings now and then, which shouldn't make the light flicker.
+const OFF_AFTER_FAILING: Duration = Duration::from_secs(5);
 
 /// Duty cycle per colour, in percent.
 #[derive(Clone, Copy, Debug, PartialEq, defmt::Format)]
@@ -68,12 +71,19 @@ pub fn fill_level_color(percent: u8) -> Rgb {
 
 pub async fn show_fill_level(mut light: impl StatusLight, mut fill_levels: FillLevelReceiver) -> ! {
     let mut shown = Rgb::OFF;
+    let mut last_reading = Instant::now();
     light.show(shown);
     loop {
         let color = match fill_levels.changed().await {
-            // With the lid open the sensor doesn't look into the bin, so keep the last colour.
-            Ok(fill) if fill.lid_open => continue,
-            Ok(fill) => fill_level_color(fill.percent),
+            Ok(fill) => {
+                last_reading = Instant::now();
+                // With the lid open the sensor doesn't look into the bin, so keep the last colour.
+                if fill.lid_open {
+                    continue;
+                }
+                fill_level_color(fill.percent)
+            }
+            Err(_) if last_reading.elapsed() < OFF_AFTER_FAILING => continue,
             Err(_) => Rgb::OFF,
         };
         if color != shown {
