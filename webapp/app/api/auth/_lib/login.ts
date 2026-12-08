@@ -1,5 +1,5 @@
 import "server-only";
-import { demoBeheerderCredentials, demoCredentials } from "@/data/auth";
+import { demoAdminCredentials, demoCredentials } from "@/data/auth";
 import { getPostgresPool } from "@/lib/postgres";
 import type { Session } from "./session";
 import { passwordMatches, type LoginInput } from "./password";
@@ -16,8 +16,8 @@ export async function verifyLogin({ username, password }: LoginInput): Promise<S
   if (username === demoCredentials.username) {
     return passwordMatches(password, demoCredentials.password) ? { kind: "demo" } : null;
   }
-  if (username === demoBeheerderCredentials.username) {
-    return passwordMatches(password, demoBeheerderCredentials.password) ? { kind: "beheerder" } : null;
+  if (username === demoAdminCredentials.username) {
+    return passwordMatches(password, demoAdminCredentials.password) ? { kind: "admin" } : null;
   }
 
   const { rows } = await getPostgresPool().query<StudentRow>(

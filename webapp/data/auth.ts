@@ -6,8 +6,8 @@ export const demoCredentials = {
   password: "habico123",
 };
 
-// Only this login opens /controlepaneel.
-export const demoBeheerderCredentials = {
+// Only this login opens /control-panel.
+export const demoAdminCredentials = {
   username: "demo-admin",
   password: "demo-admin",
 };

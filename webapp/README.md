@@ -50,12 +50,12 @@ Open <http://localhost:3000>. Demo-login: gebruikersnaam `admin`, wachtwoord `ha
 
 - `SESSION_SECRET` (minimaal 32 tekens) is verplicht, ook voor de demo-login.
 - De demo-login werkt ook als de database onbereikbaar is.
-- Tweede demo-login `demo-admin` / `demo-admin` opent ook het controlepaneel.
+- Second demo login `demo-admin` / `demo-admin` also opens the control panel.
 - De wachtwoorden in `student` staan als platte tekst in de database; de server vergelijkt ze in constante tijd, maar wie de database kan lezen, kan ze lezen.
 
-## Controlepaneel
+## Control panel
 
-`/controlepaneel` staat niet in de navigatie en is alleen te openen met de demo-login `demo-admin` / `demo-admin`. Niet ingelogd gaat naar `/login`, andere accounts krijgen een 404. Het paneel zet een mock-vulgraad voor de prullenbak uit `HABICO_BIN_ID`: elke wijziging wordt een gewone rij in `measurement`, dus het dashboard toont de nieuwste meting, van het apparaat of van het paneel. Volumeknoppen (en pijltjes omhoog/omlaag) zetten de vulgraad 10% hoger of lager.
+`/control-panel` is not in the navigation and only opens with the demo login `demo-admin` / `demo-admin`. Logged-out visitors go to `/login`, other accounts get a 404. The panel sets a mock fill level for the bin from `HABICO_BIN_ID`: every change becomes a regular row in `measurement`, so the dashboard shows the newest measurement, from the device or from the panel. Volume keys (and arrow up/down) raise or lower the fill level by 10%.
 
 ## Deployen op Educloud (via VPN)
 

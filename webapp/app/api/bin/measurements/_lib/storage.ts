@@ -6,31 +6,31 @@ import {
 } from "@/lib/postgres";
 import type { Meting } from "./meting";
 
-export type OpgeslagenMeting = {
+export type StoredMeasurement = {
   vulgraad: number | null;
   gewichtGram: number | null;
   dekselOpen: boolean | null;
   leeftijdSeconden: number;
 };
 
-export async function slaMetingOp(meting: Meting) {
+export async function saveMeasurement(measurement: Meting) {
   await getPostgresPool().query(
     `INSERT INTO measurement
       (lid_status, weight, depth, fullness, measured_at, propertie_id, bin_id)
     VALUES ($1, $2, $3, $4, now(), $5, $6)`,
     [
-      meting.lidOpen,
-      meting.weightGrams,
-      meting.depthMm,
-      meting.fillLevelPercent,
+      measurement.lidOpen,
+      measurement.weightGrams,
+      measurement.depthMm,
+      measurement.fillLevelPercent,
       getConfiguredPropertyId(),
       getConfiguredBinId(),
     ],
   );
 }
 
-export async function haalLaatsteMetingOp(): Promise<OpgeslagenMeting | null> {
-  const result = await getPostgresPool().query<OpgeslagenMeting>(
+export async function fetchLatestMeasurement(): Promise<StoredMeasurement | null> {
+  const result = await getPostgresPool().query<StoredMeasurement>(
     `SELECT
       fullness AS vulgraad,
       weight::float8 AS "gewichtGram",

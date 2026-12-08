@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { connection } from "next/server";
 import { DatabaseSetupError } from "@/lib/postgres";
 import { parseMeting } from "./_lib/meting";
-import { haalLaatsteMetingOp, slaMetingOp } from "./_lib/opslag";
+import { fetchLatestMeasurement, saveMeasurement } from "./_lib/storage";
 
 export async function POST(request: Request) {
   await connection();
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await slaMetingOp(meting);
+    await saveMeasurement(meting);
     return new Response(null, { status: 204 });
   } catch (error) {
     if (error instanceof DatabaseSetupError) {
@@ -36,7 +36,7 @@ export async function GET() {
   await connection();
 
   try {
-    const meting = await haalLaatsteMetingOp();
+    const meting = await fetchLatestMeasurement();
     if (!meting) {
       return Response.json({ error: "No measurement yet." }, { status: 404 });
     }

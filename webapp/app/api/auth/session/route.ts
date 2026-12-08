@@ -1,10 +1,10 @@
 import { connection } from "next/server";
-import { leesHuidigeSessie } from "../_lib/huidigeSessie";
+import { readCurrentSession } from "../_lib/currentSession";
 
 export async function GET() {
   await connection();
 
-  const session = await leesHuidigeSessie();
+  const session = await readCurrentSession();
 
   if (!session) {
     return Response.json({ error: "Niet ingelogd." }, { status: 401, headers: { "Cache-Control": "no-store" } });

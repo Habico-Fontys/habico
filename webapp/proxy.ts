@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isBeheerder } from "@/app/api/auth/_lib/beheerder";
+import { isAdmin } from "@/app/api/auth/_lib/admin";
 import { SESSION_COOKIE, getSessionSecret, readSessionToken } from "@/app/api/auth/_lib/session";
 
-const BEHEERDER_PADEN = ["/controlepaneel"];
+const ADMIN_PATHS = ["/control-panel"];
 
 export function proxy(request: NextRequest) {
   let session = null;
@@ -19,7 +19,7 @@ export function proxy(request: NextRequest) {
   }
 
   // Checked here as well as in the page: a streamed page can no longer change its status to 404.
-  if (BEHEERDER_PADEN.includes(request.nextUrl.pathname) && !isBeheerder(session)) {
+  if (ADMIN_PATHS.includes(request.nextUrl.pathname) && !isAdmin(session)) {
     return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
   }
 
@@ -27,5 +27,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/controlepaneel"],
+  matcher: ["/dashboard/:path*", "/control-panel"],
 };
