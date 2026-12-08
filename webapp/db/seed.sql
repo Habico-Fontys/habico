@@ -173,7 +173,8 @@ CREATE TABLE public.student (
     email character varying,
     phone character varying,
     password character varying,
-    username character varying
+    username character varying,
+    is_admin boolean DEFAULT false NOT NULL
 );
 
 
@@ -1505,6 +1506,10 @@ COPY public.student (student_id, first_name, last_name, email, phone, password, 
 213	Oliver	Brooks	oliver.brooks@othermail.com\n	+1 98765 4321\n	Demo-Oliver213!	oliver.brooks213
 120	Ava	Evans	ava.evans@nonexistent.com\n	+17777 777 777\n	Demo-Ava120!	ava.evans120
 \.
+
+-- Admin for /controlepaneel. Passwords in student are plain text, like the other rows.
+INSERT INTO public.student (student_id, first_name, last_name, password, username, is_admin)
+VALUES (1, 'Admin', 'Habico', 'admin', 'admin', true);
 
 
 --

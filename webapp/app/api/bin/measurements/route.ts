@@ -1,11 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { connection } from "next/server";
-import {
-  DatabaseSetupError,
-  getConfiguredPropertyId,
-  getPostgresPool,
-} from "@/lib/postgres";
+import { DatabaseSetupError } from "@/lib/postgres";
 import { parseMeting } from "./_lib/meting";
+import { haalLaatsteMetingOp, slaMetingOp } from "./_lib/opslag";
 
 export async function POST(request: Request) {
   await connection();
@@ -20,19 +17,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await getPostgresPool().query(
-      `INSERT INTO measurement
-        (lid_status, weight, depth, fullness, measured_at, propertie_id, bin_id)
-      VALUES ($1, $2, $3, $4, now(), $5, $6)`,
-      [
-        meting.lidOpen,
-        meting.weightGrams,
-        meting.depthMm,
-        meting.fillLevelPercent,
-        getConfiguredPropertyId(),
-        getConfiguredBinId(),
-      ],
-    );
+    await slaMetingOp(meting);
     return new Response(null, { status: 204 });
   } catch (error) {
     if (error instanceof DatabaseSetupError) {
@@ -51,24 +36,7 @@ export async function GET() {
   await connection();
 
   try {
-    const result = await getPostgresPool().query<{
-      vulgraad: number | null;
-      gewichtGram: number | null;
-      dekselOpen: boolean | null;
-      leeftijdSeconden: number;
-    }>(
-      `SELECT
-        fullness AS vulgraad,
-        weight::float8 AS "gewichtGram",
-        lid_status AS "dekselOpen",
-        EXTRACT(EPOCH FROM now() - measured_at)::float8 AS "leeftijdSeconden"
-      FROM measurement
-      WHERE propertie_id = $1 AND bin_id = $2 AND measured_at IS NOT NULL
-      ORDER BY measured_at DESC
-      LIMIT 1`,
-      [getConfiguredPropertyId(), getConfiguredBinId()],
-    );
-    const meting = result.rows[0];
+    const meting = await haalLaatsteMetingOp();
     if (!meting) {
       return Response.json({ error: "No measurement yet." }, { status: 404 });
     }
@@ -95,12 +63,4 @@ function isAuthorizedDevice(request: Request) {
   return (
     actual.length === expected.length && timingSafeEqual(actual, expected)
   );
-}
-
-function getConfiguredBinId() {
-  const binId = Number(process.env.HABICO_BIN_ID);
-  if (!Number.isSafeInteger(binId) || binId < 1) {
-    throw new DatabaseSetupError("HABICO_BIN_ID must be a positive integer.");
-  }
-  return binId;
 }

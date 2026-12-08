@@ -11,10 +11,11 @@ type StudentRow = {
   password: string | null;
 };
 
-// Demo is checked first so it keeps working when the database is unreachable.
+// Demo is checked first so it keeps working when the database is unreachable. The demo and the
+// seeded admin share the username "admin", so any other password falls through to the database.
 export async function verifyLogin({ username, password }: LoginInput): Promise<Session | null> {
-  if (username === demoCredentials.username) {
-    return passwordMatches(password, demoCredentials.password) ? { kind: "demo" } : null;
+  if (username === demoCredentials.username && passwordMatches(password, demoCredentials.password)) {
+    return { kind: "demo" };
   }
 
   const { rows } = await getPostgresPool().query<StudentRow>(

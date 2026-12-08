@@ -50,7 +50,14 @@ Open <http://localhost:3000>. Demo-login: gebruikersnaam `admin`, wachtwoord `ha
 
 - `SESSION_SECRET` (minimaal 32 tekens) is verplicht, ook voor de demo-login.
 - De demo-login werkt ook als de database onbereikbaar is.
+- Demo en beheerder delen de gebruikersnaam `admin`: `habico123` logt in als demo, elk ander wachtwoord wordt in de `student`-tabel gecontroleerd.
 - De wachtwoorden in `student` staan als platte tekst in de database; de server vergelijkt ze in constante tijd, maar wie de database kan lezen, kan ze lezen.
+
+## Controlepaneel
+
+`/controlepaneel` staat niet in de navigatie en is alleen voor studenten met `is_admin = true` (seed: `admin` / `admin`). Niet ingelogd gaat naar `/login`, andere accounts krijgen een 404. Het paneel zet een mock-vulgraad voor de prullenbak uit `HABICO_BIN_ID`: elke wijziging wordt een gewone rij in `measurement`, dus het dashboard toont de nieuwste meting, van het apparaat of van het paneel.
+
+Een bestaande database (bijvoorbeeld op Educloud) krijgt de kolom en het account met `db/beheerder.sql`; die kun je vaker draaien. Lokaal kan ook `docker compose down -v` en opnieuw starten.
 
 ## Deployen op Educloud (via VPN)
 
