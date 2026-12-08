@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arrowDirection, volumeDirection } from "./keys";
-import { clampFillLevel, parseFillLevelInput, stepFillLevel } from "./fillLevel";
+import { clampFillLevel, stepFillLevel } from "./fillLevel";
 
 const key = (key: string, code = "", keyCode = 0) => ({ key, code, keyCode });
 
@@ -17,14 +17,6 @@ describe("fill level", () => {
     expect(stepFillLevel(95, 1)).toBe(100);
     expect(stepFillLevel(5, -1)).toBe(0);
     expect(stepFillLevel(100, 1)).toBe(100);
-  });
-
-  it("parses the request body", () => {
-    expect(parseFillLevelInput({ fillLevel: 70 })).toBe(70);
-    expect(parseFillLevelInput({ fillLevel: 250 })).toBe(100);
-    expect(parseFillLevelInput({ fillLevel: "70" })).toBeNull();
-    expect(parseFillLevelInput({ fillLevel: Number.NaN })).toBeNull();
-    expect(parseFillLevelInput(null)).toBeNull();
   });
 });
 

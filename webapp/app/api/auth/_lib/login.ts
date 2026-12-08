@@ -11,7 +11,7 @@ type StudentRow = {
   password: string | null;
 };
 
-// Demo logins are checked first so they keep working when the database is unreachable.
+// Demo is checked first so it keeps working when the database is unreachable.
 export async function verifyLogin({ username, password }: LoginInput): Promise<Session | null> {
   if (username === demoCredentials.username) {
     return passwordMatches(password, demoCredentials.password) ? { kind: "demo" } : null;

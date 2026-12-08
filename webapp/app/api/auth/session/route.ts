@@ -1,10 +1,16 @@
+import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { readCurrentSession } from "../_lib/currentSession";
+import { SESSION_COOKIE, getSessionSecret, readSessionToken } from "../_lib/session";
 
 export async function GET() {
   await connection();
 
-  const session = await readCurrentSession();
+  let session = null;
+  try {
+    session = readSessionToken((await cookies()).get(SESSION_COOKIE)?.value, getSessionSecret());
+  } catch {
+    session = null;
+  }
 
   if (!session) {
     return Response.json({ error: "Niet ingelogd." }, { status: 401, headers: { "Cache-Control": "no-store" } });

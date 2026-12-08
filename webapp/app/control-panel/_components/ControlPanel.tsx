@@ -8,9 +8,9 @@ import { useVolumeKeys } from "../_hooks/useVolumeKeys";
 import { FillLevelControls } from "./FillLevelControls";
 import { FillLevelMeter } from "./FillLevelMeter";
 
-export function ControlPanel({ initialFillLevel }: { initialFillLevel: number }) {
-  const { fillLevel, status, set, step } = useMockFillLevel(initialFillLevel);
+export function ControlPanel() {
   const live = useLaatsteMeting();
+  const { fillLevel, status, set, step } = useMockFillLevel(live.meting);
   useVolumeKeys(step);
 
   return (

@@ -1,8 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdmin } from "@/app/api/auth/_lib/admin";
 import { SESSION_COOKIE, getSessionSecret, readSessionToken } from "@/app/api/auth/_lib/session";
-
-const ADMIN_PATHS = ["/control-panel"];
 
 export function proxy(request: NextRequest) {
   let session = null;
@@ -12,18 +9,16 @@ export function proxy(request: NextRequest) {
     session = null;
   }
 
-  if (!session) {
-    const response = NextResponse.redirect(new URL("/login", request.url));
-    response.cookies.delete(SESSION_COOKIE);
-    return response;
-  }
-
-  // Checked here as well as in the page: a streamed page can no longer change its status to 404.
-  if (ADMIN_PATHS.includes(request.nextUrl.pathname) && !isAdmin(session)) {
+  // Hidden page: other accounts get a 404 instead of a hint that it exists.
+  if (session && session.kind !== "admin" && request.nextUrl.pathname === "/control-panel") {
     return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
   }
 
-  return NextResponse.next();
+  if (session) return NextResponse.next();
+
+  const response = NextResponse.redirect(new URL("/login", request.url));
+  response.cookies.delete(SESSION_COOKIE);
+  return response;
 }
 
 export const config = {
