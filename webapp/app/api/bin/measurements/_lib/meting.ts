@@ -18,7 +18,8 @@ export function parseMeting(body: unknown): Meting | null {
   if (distances === undefined) return null;
 
   return {
-    weightGrams: weightGrams ?? null,
+    // A load cell that drifts below its tare reads negative, which the database rejects.
+    weightGrams: weightGrams == null ? null : Math.max(weightGrams, 0),
     fillLevelPercent: fillLevelPercent ?? null,
     lidOpen: lidOpen ?? null,
     depthMm: distances && median(distances),
