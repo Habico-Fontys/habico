@@ -9,6 +9,11 @@ export function proxy(request: NextRequest) {
     session = null;
   }
 
+  // Hidden page: other accounts get a 404 instead of a hint that it exists.
+  if (session && session.kind !== "admin" && request.nextUrl.pathname === "/control-panel") {
+    return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });
+  }
+
   if (session) return NextResponse.next();
 
   const response = NextResponse.redirect(new URL("/login", request.url));
@@ -17,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/control-panel"],
 };

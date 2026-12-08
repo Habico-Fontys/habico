@@ -51,6 +51,7 @@ Open <http://localhost:3000>. Demo-login: gebruikersnaam `admin`, wachtwoord `ha
 - `SESSION_SECRET` (minimaal 32 tekens) is verplicht, ook voor de demo-login.
 - De demo-login werkt ook als de database onbereikbaar is.
 - De wachtwoorden in `student` staan als platte tekst in de database; de server vergelijkt ze in constante tijd, maar wie de database kan lezen, kan ze lezen.
+- Control panel: `/control-panel` (hidden, demo login `demo-admin` / `demo-admin` only, others get a 404) sets a mock fill level as a regular measurement; volume keys or arrow up/down step 10%.
 
 ## Deployen op Educloud (via VPN)
 

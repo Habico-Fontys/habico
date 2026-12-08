@@ -1,5 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
+import {
+  SESSION_COOKIE,
+  getSessionSecret,
+  readSessionToken,
+} from "@/app/api/auth/_lib/session";
 import {
   DatabaseSetupError,
   getConfiguredPropertyId,
@@ -10,7 +16,8 @@ import { parseMeting } from "./_lib/meting";
 export async function POST(request: Request) {
   await connection();
 
-  if (!isAuthorizedDevice(request)) {
+  const fromDevice = isAuthorizedDevice(request);
+  if (!fromDevice && !(await isAdminSession())) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 
@@ -33,6 +40,11 @@ export async function POST(request: Request) {
         getConfiguredBinId(),
       ],
     );
+    if (!fromDevice) {
+      console.info("Mock measurement stored from the control panel.", {
+        fillLevelPercent: meting.fillLevelPercent,
+      });
+    }
     return new Response(null, { status: 204 });
   } catch (error) {
     if (error instanceof DatabaseSetupError) {
@@ -95,6 +107,16 @@ function isAuthorizedDevice(request: Request) {
   return (
     actual.length === expected.length && timingSafeEqual(actual, expected)
   );
+}
+
+// The control panel posts mock measurements with the demo-admin session.
+async function isAdminSession() {
+  try {
+    const token = (await cookies()).get(SESSION_COOKIE)?.value;
+    return readSessionToken(token, getSessionSecret())?.kind === "admin";
+  } catch {
+    return false;
+  }
 }
 
 function getConfiguredBinId() {

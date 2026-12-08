@@ -5,3 +5,8 @@ export const demoCredentials = {
   username: "admin",
   password: "habico123",
 };
+
+export const demoAdminCredentials = {
+  username: "demo-admin",
+  password: "demo-admin",
+};
