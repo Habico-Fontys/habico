@@ -11,13 +11,21 @@ type StudentRow = {
   password: string | null;
 };
 
-// Demo is checked first so it keeps working when the database is unreachable. The demo and the
-// seeded admin share the username "admin", so any other password falls through to the database.
-export async function verifyLogin({ username, password }: LoginInput): Promise<Session | null> {
-  if (username === demoCredentials.username && passwordMatches(password, demoCredentials.password)) {
-    return { kind: "demo" };
-  }
+// The database is checked first so the existing admin row (same username and password as the demo)
+// gets a student session and with it the admin role. The demo stays as fallback when the database
+// is unreachable or has no matching row.
+export async function verifyLogin(input: LoginInput): Promise<Session | null> {
+  const student = await verifyStudent(input).catch((error: unknown) => {
+    console.warn("Student login check failed; trying demo login.", { error: String(error) });
+    return null;
+  });
+  if (student) return student;
 
+  const isDemo = input.username === demoCredentials.username && passwordMatches(input.password, demoCredentials.password);
+  return isDemo ? { kind: "demo" } : null;
+}
+
+async function verifyStudent({ username, password }: LoginInput): Promise<Session | null> {
   const { rows } = await getPostgresPool().query<StudentRow>(
     `SELECT
       student_id AS "studentId",

@@ -1509,7 +1509,7 @@ COPY public.student (student_id, first_name, last_name, email, phone, password, 
 
 -- Admin for /controlepaneel. Passwords in student are plain text, like the other rows.
 INSERT INTO public.student (student_id, first_name, last_name, password, username, is_admin)
-VALUES (1, 'Admin', 'Habico', 'admin', 'admin', true);
+VALUES (1, 'Admin', 'Habico', 'habico123', 'admin', true);
 
 
 --
