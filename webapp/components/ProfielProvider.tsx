@@ -50,14 +50,39 @@ function leesOpgeslagen(): Profiel | null {
   }
 }
 
+type AccountName =Pick<Profiel, "voornaam" | "achternaam">;
+
+// A logged-in student gets their name from the database; the demo login keeps the stored profile.
+async function fetchAccountName(signal: AbortSignal): Promise<AccountName | null> {
+  try {
+    const response = await fetch("/api/auth/session", { credentials: "same-origin", signal });
+    if (!response.ok) return null;
+    const data: unknown = await response.json();
+    if (typeof data !== "object" || data === null) return null;
+    const { kind, firstName, lastName } = data as Record<string, unknown>;
+    if (kind !== "student" || typeof firstName !== "string" || typeof lastName !== "string") return null;
+    return { voornaam: firstName, achternaam: lastName };
+  } catch {
+    return null;
+  }
+}
+
 export function ProfielProvider({ children }: { children: React.ReactNode }) {
-  const [profiel, setProfiel] = useState<Profiel>(standaardProfiel);
+  const [storedProfile, setProfiel] = useState<Profiel>(standaardProfiel);
+  const [accountName, setAccountName] = useState<AccountName | null>(null);
   const [geladen, setGeladen] = useState(false);
+  const profiel = accountName ? { ...storedProfile, ...accountName } : storedProfile;
 
   useEffect(() => {
+    const controller = new AbortController();
     const opgeslagen = leesOpgeslagen();
     if (opgeslagen) setProfiel(opgeslagen);
-    setGeladen(true);
+    fetchAccountName(controller.signal).then((name) => {
+      if (controller.signal.aborted) return;
+      setAccountName(name);
+      setGeladen(true);
+    });
+    return () => controller.abort();
   }, []);
 
   function bewaarProfiel(nieuw: Profiel): boolean {

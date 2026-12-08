@@ -2,26 +2,48 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { demoCredentials } from '@/data/auth';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+
+const INVALID_CREDENTIALS = 'Deze inloggegevens kloppen niet. Controleer je gebruikersnaam en wachtwoord.';
+const LOGIN_UNAVAILABLE = 'Inloggen is nu niet mogelijk. Probeer het later opnieuw.';
+
+async function login(username: string, password: string) {
+  try {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ username, password }),
+    });
+    if (response.ok) return '';
+    return response.status === 400 || response.status === 401 ? INVALID_CREDENTIALS : LOGIN_UNAVAILABLE;
+  } catch {
+    return 'Geen verbinding. Probeer het opnieuw.';
+  }
+}
 
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     const formData = new FormData(event.currentTarget);
     const username = String(formData.get('username') ?? '').trim();
     const password = String(formData.get('password') ?? '');
 
-    if (username === demoCredentials.username && password === demoCredentials.password) {
+    setSubmitting(true);
+    const loginError = await login(username, password);
+    if (!loginError) {
       setError('');
       router.push('/dashboard');
       return;
     }
-    setError('Deze inloggegevens kloppen niet. Controleer je gebruikersnaam en wachtwoord.');
+    setError(loginError);
+    setSubmitting(false);
   }
 
   return (
@@ -49,8 +71,8 @@ export function LoginForm() {
           {error}
         </p>
       )}
-      <Button className="mt-1 w-full" type="submit">
-        Inloggen <span aria-hidden="true">↗</span>
+      <Button className="mt-1 w-full" type="submit" disabled={submitting}>
+        {submitting ? 'Bezig met inloggen…' : 'Inloggen'} <span aria-hidden="true">↗</span>
       </Button>
       <p className="text-habico-blue/60 text-center text-xs">
         Demo: admin <span className="text-habico-grey px-1">/</span> habico123

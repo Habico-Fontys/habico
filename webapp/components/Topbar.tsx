@@ -14,6 +14,12 @@ export function Topbar() {
   const { theme, toggleTheme } = useDashboardTheme();
   const darkModeActief = theme === 'dark';
 
+  async function logout() {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
+    router.push('/login');
+    router.refresh();
+  }
+
   return (
     <header className="flex min-h-[76px] items-center justify-between gap-4 bg-habico-landing/90 px-4 sm:px-7 lg:px-10">
       <div className="min-w-0">
@@ -52,7 +58,7 @@ export function Topbar() {
         <Button
           className="min-h-10 whitespace-nowrap rounded-lg px-3 sm:px-4"
           variant="secondary"
-          onClick={() => router.push('/login')}
+          onClick={logout}
         >
           Uitloggen
           <span aria-hidden="true">↗</span>
