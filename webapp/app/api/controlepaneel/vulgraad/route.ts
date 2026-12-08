@@ -15,12 +15,13 @@ export async function POST(request: Request) {
   const sessie = await leesHuidigeSessie();
   if (!sessie) return failure(401, "Niet ingelogd.");
 
+  // Same 404 as the page, so non-admins cannot tell the panel exists.
+  if (!isBeheerder(sessie)) {
+    console.warn("Mock fill level refused: not an admin.", { kind: sessie.kind });
+    return failure(404, "Not found.");
+  }
+
   try {
-    // Same 404 as the page, so non-admins cannot tell the panel exists.
-    if (sessie.kind !== "student" || !(await isBeheerder(sessie))) {
-      console.warn("Mock fill level refused: not an admin.", { kind: sessie.kind });
-      return failure(404, "Not found.");
-    }
 
     const vulgraad = parseVulgraadInvoer(await request.json().catch(() => null));
     if (vulgraad === null) return failure(400, "Ongeldige vulgraad.");
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
       lidOpen: false,
       depthMm: null,
     });
-    console.info("Mock fill level stored.", { studentId: sessie.studentId, vulgraad, vorigeVulgraad: vorige?.vulgraad ?? null });
+    console.info("Mock fill level stored.", { vulgraad, vorigeVulgraad: vorige?.vulgraad ?? null });
     return Response.json({ vulgraad }, { headers: noStore });
   } catch (error) {
     if (error instanceof DatabaseSetupError) return failure(503, error.message);

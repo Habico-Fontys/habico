@@ -1,5 +1,5 @@
 import "server-only";
-import { demoCredentials } from "@/data/auth";
+import { demoBeheerderCredentials, demoCredentials } from "@/data/auth";
 import { getPostgresPool } from "@/lib/postgres";
 import type { Session } from "./session";
 import { passwordMatches, type LoginInput } from "./password";
@@ -11,21 +11,15 @@ type StudentRow = {
   password: string | null;
 };
 
-// The database is checked first so the existing admin row (same username and password as the demo)
-// gets a student session and with it the admin role. The demo stays as fallback when the database
-// is unreachable or has no matching row.
-export async function verifyLogin(input: LoginInput): Promise<Session | null> {
-  const student = await verifyStudent(input).catch((error: unknown) => {
-    console.warn("Student login check failed; trying demo login.", { error: String(error) });
-    return null;
-  });
-  if (student) return student;
+// Demo logins are checked first so they keep working when the database is unreachable.
+export async function verifyLogin({ username, password }: LoginInput): Promise<Session | null> {
+  if (username === demoCredentials.username) {
+    return passwordMatches(password, demoCredentials.password) ? { kind: "demo" } : null;
+  }
+  if (username === demoBeheerderCredentials.username) {
+    return passwordMatches(password, demoBeheerderCredentials.password) ? { kind: "beheerder" } : null;
+  }
 
-  const isDemo = input.username === demoCredentials.username && passwordMatches(input.password, demoCredentials.password);
-  return isDemo ? { kind: "demo" } : null;
-}
-
-async function verifyStudent({ username, password }: LoginInput): Promise<Session | null> {
   const { rows } = await getPostgresPool().query<StudentRow>(
     `SELECT
       student_id AS "studentId",

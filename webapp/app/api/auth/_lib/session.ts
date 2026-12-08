@@ -6,6 +6,7 @@ const MIN_SECRET_LENGTH = 32;
 
 export type Session =
   | { kind: "demo" }
+  | { kind: "beheerder" }
   | { kind: "student"; studentId: number; firstName: string; lastName: string };
 
 type SessionPayload = Session & { expiresAt: number };
@@ -48,6 +49,7 @@ export function readSessionToken(
     const payload = JSON.parse(Buffer.from(data, "base64url").toString()) as SessionPayload;
     if (typeof payload.expiresAt !== "number" || payload.expiresAt * 1000 <= now) return null;
     if (payload.kind === "demo") return { kind: "demo" };
+    if (payload.kind === "beheerder") return { kind: "beheerder" };
     if (payload.kind === "student" && Number.isSafeInteger(payload.studentId)) {
       const { studentId, firstName, lastName } = payload;
       return { kind: "student", studentId, firstName, lastName };

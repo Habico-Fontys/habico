@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function ControlepaneelPagina() {
   // The session check reads the clock; that must happen per request, not while prerendering.
   await connection();
-  if (!(await isBeheerder(await leesHuidigeSessie()))) notFound();
+  if (!isBeheerder(await leesHuidigeSessie())) notFound();
   const laatste = await haalLaatsteMetingOp();
   return <Controlepaneel beginVulgraad={laatste?.vulgraad ?? 0} />;
 }

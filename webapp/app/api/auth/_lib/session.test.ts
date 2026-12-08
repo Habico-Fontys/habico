@@ -9,6 +9,7 @@ describe("session token", () => {
   it("reads back a valid token", () => {
     expect(readSessionToken(createSessionToken(student, secret), secret)).toEqual(student);
     expect(readSessionToken(createSessionToken({ kind: "demo" }, secret), secret)).toEqual({ kind: "demo" });
+    expect(readSessionToken(createSessionToken({ kind: "beheerder" }, secret), secret)).toEqual({ kind: "beheerder" });
   });
 
   it("rejects a token signed with another secret or with altered content", () => {

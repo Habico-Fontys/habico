@@ -46,18 +46,16 @@ Open <http://localhost:3000>. Demo-login: gebruikersnaam `admin`, wachtwoord `ha
 
 ## Inloggen
 
-`POST /api/auth/login` controleert eerst de `student`-tabel en daarna de demo-login (`username` + `password`). Bij succes zet de server een ondertekende, httpOnly cookie `habico_session` (8 uur geldig). `proxy.ts` stuurt bezoekers zonder geldige sessie van `/dashboard` naar `/login`. Een student ziet zijn `first_name` + `last_name` in het dashboard.
+`POST /api/auth/login` controleert eerst de demo-login en daarna de `student`-tabel (`username` + `password`). Bij succes zet de server een ondertekende, httpOnly cookie `habico_session` (8 uur geldig). `proxy.ts` stuurt bezoekers zonder geldige sessie van `/dashboard` naar `/login`. Een student ziet zijn `first_name` + `last_name` in het dashboard.
 
 - `SESSION_SECRET` (minimaal 32 tekens) is verplicht, ook voor de demo-login.
 - De demo-login werkt ook als de database onbereikbaar is.
-- `admin` / `habico123` staat ook in de `student`-tabel (met `is_admin`); met database log je daarmee in als die student, zonder database als demo.
+- Tweede demo-login `demo-admin` / `demo-admin` opent ook het controlepaneel.
 - De wachtwoorden in `student` staan als platte tekst in de database; de server vergelijkt ze in constante tijd, maar wie de database kan lezen, kan ze lezen.
 
 ## Controlepaneel
 
-`/controlepaneel` staat niet in de navigatie en is alleen voor studenten met `is_admin = true` (seed: `admin` / `habico123`). Niet ingelogd gaat naar `/login`, andere accounts krijgen een 404. Het paneel zet een mock-vulgraad voor de prullenbak uit `HABICO_BIN_ID`: elke wijziging wordt een gewone rij in `measurement`, dus het dashboard toont de nieuwste meting, van het apparaat of van het paneel.
-
-Een bestaande database (bijvoorbeeld op Educloud) krijgt de kolom en de beheerdersrol voor `admin` met `db/beheerder.sql` (het account wordt alleen aangemaakt als het ontbreekt); die kun je vaker draaien. Lokaal kan ook `docker compose down -v` en opnieuw starten.
+`/controlepaneel` staat niet in de navigatie en is alleen te openen met de demo-login `demo-admin` / `demo-admin`. Niet ingelogd gaat naar `/login`, andere accounts krijgen een 404. Het paneel zet een mock-vulgraad voor de prullenbak uit `HABICO_BIN_ID`: elke wijziging wordt een gewone rij in `measurement`, dus het dashboard toont de nieuwste meting, van het apparaat of van het paneel. Volumeknoppen (en pijltjes omhoog/omlaag) zetten de vulgraad 10% hoger of lager.
 
 ## Deployen op Educloud (via VPN)
 
