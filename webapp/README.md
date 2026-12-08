@@ -44,6 +44,29 @@ npm run dev
 
 Open <http://localhost:3000>. Demo-login: gebruikersnaam `admin`, wachtwoord `habico123`.
 
+## Inloggen
+
+`POST /api/auth/login` controleert eerst de demo-login en daarna de `student`-tabel (`username` + `password`). Bij succes zet de server een ondertekende, httpOnly cookie `habico_session` (8 uur geldig). `proxy.ts` stuurt bezoekers zonder geldige sessie van `/dashboard` naar `/login`. Een student ziet zijn `first_name` + `last_name` in het dashboard.
+
+- `SESSION_SECRET` (minimaal 32 tekens) is verplicht, ook voor de demo-login.
+- De demo-login werkt ook als de database onbereikbaar is.
+- De wachtwoorden in `student` staan als platte tekst in de database; de server vergelijkt ze in constante tijd, maar wie de database kan lezen, kan ze lezen.
+
+## Deployen op Educloud (via VPN)
+
+Database-server (`deploy/`): zet in `deploy/.env` `POSTGRES_PASSWORD` en `DB_BIND_IP` (het IP van de databaseserver, of `0.0.0.0`) en start `docker compose -f compose.db.yaml up -d`. Sta in de Windows Firewall de databasepoort (op Educloud `4638`) alleen toe vanaf het IP van de webserver.
+
+Webserver (`deploy/`): zet in `deploy/.env`:
+
+```env
+DATABASE_URL=postgresql://habico_app:<wachtwoord>@<db-server-ip>:4638/postgres
+DATABASE_ALLOWED_HOSTS=<db-server-ip>
+SESSION_SECRET=<minimaal 32 willekeurige tekens>
+HABICO_PROPERTY_ID=1
+```
+
+en start vanuit `deploy/` `docker compose -f compose.web.yaml up -d --build`. Controleer daarna op de webserver of de database bereikbaar is met `Test-NetConnection <db-server-ip> -Port 4638`.
+
 ## Structuur
 
 - `app/`: App Router-pagina's en layouts.

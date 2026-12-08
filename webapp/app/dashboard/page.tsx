@@ -7,6 +7,7 @@ import { BudgetKaart } from "./_components/kaarten/BudgetKaart";
 import { HuisgenotenKaart } from "./_components/kaarten/HuisgenotenKaart";
 import { MinutenKaart } from "./_components/kaarten/MinutenKaart";
 import { useDashboardData } from "./_hooks/useDashboardData";
+import { Voornaam } from "@/components/Voornaam";
 
 
 // ---------- 1. Installatie ----------
@@ -24,11 +25,6 @@ const PAGINAS = {
   afval: "/dashboard/afval",
 };
 
-// ---------- 3. Huisinstellingen ----------
-const HUIS = {
-  gebruiker: "Marvin",
-};
-
 export default function DashboardPage() {
   const data = useDashboardData();
 
@@ -39,7 +35,7 @@ export default function DashboardPage() {
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="paginakop">
-            {data.begroeting}, {HUIS.gebruiker}
+            {data.begroeting}, <Voornaam />
             <span className="text-fire-orange">.</span>
           </h1>
           <p className="mt-2 text-dashboard-muted introductietekst">
