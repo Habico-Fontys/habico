@@ -4,7 +4,7 @@ use embassy_sync::watch::{Receiver, Watch};
 use embassy_time::{Duration, Ticker, Timer, with_timeout};
 use test_tof_sensor::vl6180x::{Error as Vl6180Error, Vl6180x};
 
-use crate::config::{FULL_WEIGHT_GRAMS, MEASURE_INTERVAL};
+use crate::config::{FULL_DISTANCE_MM, FULL_WEIGHT_GRAMS, MEASURE_INTERVAL};
 use crate::error::SensorError;
 use crate::vl53l7cx::{DistanceMatrix, GRID_SIZE, Vl53l7cx};
 use crate::weight::WEIGHT;
@@ -175,8 +175,9 @@ fn weight_fill_percent(grams: f32, full_grams: f32) -> u8 {
 }
 
 fn fill_percent(distance_mm: u16, bin_depth_mm: u16) -> u8 {
-    let filled_mm = bin_depth_mm.saturating_sub(distance_mm);
-    (u32::from(filled_mm) * 100 / u32::from(bin_depth_mm)) as u8
+    let filled_mm = bin_depth_mm.saturating_sub(distance_mm.max(FULL_DISTANCE_MM));
+    let fillable_mm = bin_depth_mm - FULL_DISTANCE_MM;
+    (u32::from(filled_mm) * 100 / u32::from(fillable_mm)) as u8
 }
 
 pub async fn measure_fill_level(mut sensor: impl FillLevelSensor) -> ! {

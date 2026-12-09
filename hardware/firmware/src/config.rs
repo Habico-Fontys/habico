@@ -12,6 +12,8 @@ pub const FIRMWARE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Distance from the ToF sensor to the bottom of the empty bin.
 pub const BIN_DEPTH_MM: u16 = 200;
+/// Distance from the ToF sensor at which the bin counts as full.
+pub const FULL_DISTANCE_MM: u16 = 20;
 /// Weight at which the bin counts as full, whatever the ToF sensor sees.
 pub const FULL_WEIGHT_GRAMS: f32 = 500.0;
 /// Raw HX711 counts per gram; calibrate by placing a known weight and computing `raw / grams`.
