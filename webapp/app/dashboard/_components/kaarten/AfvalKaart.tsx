@@ -1,6 +1,9 @@
+"use client";
+
 import { ArrowUpRight, Trash2 } from "lucide-react";
 import { DashboardKaart } from "../DashboardKaart";
 import { Pijl } from "../Pijl";
+import { useOplopendeWaarde } from "../../_hooks/useOplopendeWaarde";
 import type { SensorData } from "../../afval/sensor";
 
 export type AfvalKaartProps = {
@@ -14,7 +17,8 @@ export function AfvalKaart({
   sensor,
   beschikbaar,
 }: AfvalKaartProps) {
-  // Jouw bak gebruikt dezelfde sensor als de afvalpagina.
+  const vulling = useOplopendeWaarde(sensor.vulgraad, 1100);
+
   return (
     <DashboardKaart
       href={href}
@@ -31,12 +35,12 @@ export function AfvalKaart({
           aria-label={`${sensor.naam}, ${sensor.soort}, ${sensor.vulgraad}% gevuld`}
           className="size-24 shrink-0 rounded-full p-[9px]"
           style={{
-            background: `conic-gradient(var(--color-tangy-blue) ${sensor.vulgraad}%, var(--color-dashboard-pale-blue) ${sensor.vulgraad}% 100%)`,
+            background: `conic-gradient(var(--color-tangy-blue) ${vulling}%, var(--color-dashboard-pale-blue) ${vulling}% 100%)`,
           }}
         >
           <div className="flex size-full flex-col items-center justify-center rounded-full bg-dashboard-surface">
             <strong className="text-lg font-bold tabular-nums">
-              {sensor.vulgraad}%
+              {Math.round(vulling)}%
             </strong>
             <span className="text-[9px] text-dashboard-muted">gevuld</span>
           </div>
