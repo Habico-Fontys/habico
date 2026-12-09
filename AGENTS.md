@@ -5,6 +5,7 @@
 - `webapp/` — Next.js web app. Run npm commands from this folder.
 - `hardware/` — Embedded Rust firmware for the ESP32-C6, one Cargo project per folder.
   - `firmware/` — The device firmware, structured as in `docs/firmware-class-diagram.puml`: embassy tasks for weight, fill level, Wi-Fi and posting a measurement to the webapp every second. Contains the VL53L7CX driver: ST's C ULD driver is vendored in `vl53l7cx/`, compiled with clang and bound with bindgen in `build.rs` (needs `clang`/libclang on the host); the platform layer (I2C, delays) is implemented in Rust in `src/vl53l7cx.rs`. Reuses the HX711 and VL6180X drivers from the prototype crates as path dependencies. Needs `API_URL`, `DEVICE_ID`, `DEVICE_TOKEN`, `WIFI_SSID` and `WIFI_PASSWORD` in the environment at build time, also for `cargo clippy`.
+  - `broker/` — Bun server in TypeScript (`bun server.ts`, no dependencies) that runs on the laptop and forwards `POST /api/bin/measurements` from the ESP to the VM at `http://10.61.0.66` over OpenVPN.
   - `test-load-cell/` — Prototype that reads a load cell through an HX711 and logs grams over RTT.
   - `test-tof-sensor/` — Prototype for the VL6180X ToF sensor. Pure Rust register-level driver in `src/vl6180x.rs` (init settings from ST AN4545), logs single-shot range in mm over RTT.
 
