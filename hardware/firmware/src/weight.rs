@@ -1,6 +1,6 @@
 use defmt::{info, warn};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
-use embassy_sync::signal::Signal;
+use embassy_sync::watch::Watch;
 use embassy_time::{Duration, Ticker, Timer, with_timeout};
 use test_load_cell::hx711::Hx711;
 
@@ -15,7 +15,8 @@ const READY_POLL: Duration = Duration::from_millis(5);
 const TARE_SAMPLES: u32 = 20;
 const MEASURE_SAMPLES: u32 = 5;
 
-pub static WEIGHT: Signal<CriticalSectionRawMutex, Result<f32, SensorError>> = Signal::new();
+/// Logging and the fill level both read it through anonymous receivers.
+pub static WEIGHT: Watch<CriticalSectionRawMutex, Result<f32, SensorError>, 0> = Watch::new();
 
 #[allow(
     async_fn_in_trait,
@@ -79,9 +80,10 @@ impl WeightSensor for Scale<'_> {
 pub async fn measure_weight(mut sensor: impl WeightSensor) -> ! {
     info!("scale warming up");
     Timer::after(WARM_UP).await;
+    let weights = WEIGHT.sender();
     while let Err(error) = sensor.tare(TARE_SAMPLES).await {
         warn!("tare failed: {}", error);
-        WEIGHT.signal(Err(error));
+        weights.send(Err(error));
         Timer::after(MEASURE_INTERVAL).await;
     }
     info!("scale tared");
@@ -93,7 +95,7 @@ pub async fn measure_weight(mut sensor: impl WeightSensor) -> ! {
             Ok(grams) => info!("weight: {} g", grams),
             Err(error) => warn!("weight reading failed: {}", error),
         }
-        WEIGHT.signal(reading);
+        weights.send(reading);
         ticker.next().await;
     }
 }

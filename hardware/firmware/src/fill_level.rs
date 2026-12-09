@@ -4,9 +4,10 @@ use embassy_sync::watch::{Receiver, Watch};
 use embassy_time::{Duration, Ticker, Timer, with_timeout};
 use test_tof_sensor::vl6180x::{Error as Vl6180Error, Vl6180x};
 
-use crate::config::MEASURE_INTERVAL;
+use crate::config::{FULL_WEIGHT_GRAMS, MEASURE_INTERVAL};
 use crate::error::SensorError;
 use crate::vl53l7cx::{DistanceMatrix, GRID_SIZE, Vl53l7cx};
+use crate::weight::WEIGHT;
 
 const DATA_READY_TIMEOUT: Duration = Duration::from_secs(2);
 const DATA_READY_POLL: Duration = Duration::from_millis(10);
@@ -156,6 +157,18 @@ pub fn single_zone_fill_level(distance_mm: u16, bin_depth_mm: u16) -> FillLevel 
     fill_level(distances, bin_depth_mm)
 }
 
+/// Heavy waste can fill the bin by weight before it fills by volume, so the fuller of the two wins.
+fn with_weight(fill: FillLevel, weight_percent: Option<u8>) -> FillLevel {
+    FillLevel {
+        percent: fill.percent.max(weight_percent.unwrap_or(0)),
+        ..fill
+    }
+}
+
+fn weight_fill_percent(grams: f32, full_grams: f32) -> u8 {
+    (grams / full_grams * 100.0).clamp(0.0, 100.0) as u8
+}
+
 fn fill_percent(distance_mm: u16, bin_depth_mm: u16) -> u8 {
     let filled_mm = bin_depth_mm.saturating_sub(distance_mm);
     (u32::from(filled_mm) * 100 / u32::from(bin_depth_mm)) as u8
@@ -170,15 +183,22 @@ pub async fn measure_fill_level(mut sensor: impl FillLevelSensor) -> ! {
     }
     info!("fill level sensor ranging");
 
+    let mut weights = WEIGHT.anon_receiver();
     let mut ticker = Ticker::every(MEASURE_INTERVAL);
     loop {
-        let reading = sensor.read().await;
-        match reading {
-            Ok(fill) => info!(
-                "fill level: {}% at {} mm, lid open: {}",
-                fill.percent, fill.distance_mm, fill.lid_open
-            ),
-            Err(error) => warn!("fill level reading failed: {}", error),
+        let weight_percent = match weights.try_get() {
+            Some(Ok(grams)) => Some(weight_fill_percent(grams, FULL_WEIGHT_GRAMS)),
+            _ => None,
+        };
+        let reading = sensor.read().await.map(|fill| {
+            info!(
+                "fill level: ToF {}% at {} mm, weight {}%, lid open: {}",
+                fill.percent, fill.distance_mm, weight_percent, fill.lid_open
+            );
+            with_weight(fill, weight_percent)
+        });
+        if let Err(error) = reading {
+            warn!("fill level reading failed: {}", error);
         }
         fill_levels.send(reading);
         ticker.next().await;

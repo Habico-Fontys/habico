@@ -192,12 +192,13 @@ fn take_value<T>(
 pub async fn log_measurements(mut sink: impl MeasurementSink) -> ! {
     let mut wifi_rssi_dbm = 0;
     let mut fill_levels = FILL_LEVEL.anon_receiver();
+    let mut weights = WEIGHT.anon_receiver();
     let mut ticker = Ticker::every(LOG_INTERVAL);
     loop {
         ticker.next().await;
         wifi_rssi_dbm = WIFI_RSSI.try_take().unwrap_or(wifi_rssi_dbm);
         let measurement =
-            collect_measurement(WEIGHT.try_take(), fill_levels.try_changed(), wifi_rssi_dbm);
+            collect_measurement(weights.try_changed(), fill_levels.try_changed(), wifi_rssi_dbm);
         match sink.send(&measurement).await {
             Ok(()) => info!("measurement sent"),
             Err(error) => warn!("sending measurement failed: {}", error),
