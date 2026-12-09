@@ -11,6 +11,8 @@ const IDENTIFICATION_MODEL_ID: u16 = 0x000;
 const SYSTEM_INTERRUPT_CLEAR: u16 = 0x015;
 const SYSTEM_FRESH_OUT_OF_RESET: u16 = 0x016;
 const SYSRANGE_START: u16 = 0x018;
+const SYSRANGE_MAX_CONVERGENCE_TIME: u16 = 0x01C;
+const SYSRANGE_RANGE_CHECK_ENABLES: u16 = 0x02D;
 const RESULT_RANGE_STATUS: u16 = 0x04D;
 const RESULT_INTERRUPT_STATUS_GPIO: u16 = 0x04F;
 const RESULT_RANGE_VAL: u16 = 0x062;
@@ -18,6 +20,9 @@ const RESULT_RANGE_VAL: u16 = 0x062;
 const RANGE_INTERRUPT_MASK: u8 = 0x07;
 const RANGE_NEW_SAMPLE_READY: u8 = 0x04;
 const CLEAR_ALL_INTERRUPTS: u8 = 0x07;
+const SNR_CHECK_ENABLE: u8 = 0x10;
+const EARLY_CONVERGENCE_ENABLE: u8 = 0x01;
+const MAX_CONVERGENCE_TIME_MS: u8 = 63;
 
 // Mandatory private register settings from ST application note AN4545.
 const PRIVATE_SETTINGS: [(u16, u8); 30] = [
@@ -72,8 +77,58 @@ type Bus = I2c<'static, Blocking>;
 pub enum Error {
     I2c(I2cError),
     Timeout,
-    /// Range error code from `RESULT__RANGE_STATUS`, see the VL6180X datasheet.
-    Range(u8),
+    Range(RangeError),
+}
+
+/// Error codes from `RESULT__RANGE_STATUS`, named after table 12 of the VL6180X datasheet.
+#[derive(Clone, Copy, Debug, PartialEq, defmt::Format)]
+pub enum RangeError {
+    /// Codes 1 to 5, only on power-up; no measurement is possible.
+    System(u8),
+    /// Too little signal after 0.5 ms to converge within the max convergence time.
+    EarlyConvergenceEstimate,
+    /// No convergence within the max convergence time.
+    MaxConvergence,
+    RangeIgnore,
+    /// More ambient light than signal.
+    SignalToNoise,
+    RawRangeUnderflow,
+    /// Target detected beyond about 200 mm.
+    RawRangeOverflow,
+    RangeUnderflow,
+    RangeOverflow,
+    Unknown(u8),
+}
+
+impl RangeError {
+    fn from_code(code: u8) -> Self {
+        match code {
+            1..=5 => Self::System(code),
+            6 => Self::EarlyConvergenceEstimate,
+            7 => Self::MaxConvergence,
+            8 => Self::RangeIgnore,
+            11 => Self::SignalToNoise,
+            12 => Self::RawRangeUnderflow,
+            13 => Self::RawRangeOverflow,
+            14 => Self::RangeUnderflow,
+            15 => Self::RangeOverflow,
+            _ => Self::Unknown(code),
+        }
+    }
+
+    pub fn code(self) -> u8 {
+        match self {
+            Self::System(code) | Self::Unknown(code) => code,
+            Self::EarlyConvergenceEstimate => 6,
+            Self::MaxConvergence => 7,
+            Self::RangeIgnore => 8,
+            Self::SignalToNoise => 11,
+            Self::RawRangeUnderflow => 12,
+            Self::RawRangeOverflow => 13,
+            Self::RangeUnderflow => 14,
+            Self::RangeOverflow => 15,
+        }
+    }
 }
 
 impl From<I2cError> for Error {
@@ -101,7 +156,17 @@ impl<'a> Vl6180x<'a> {
             self.write_all(&PRIVATE_SETTINGS)?;
             self.write(SYSTEM_FRESH_OUT_OF_RESET, 0)?;
         }
-        self.write_all(&RECOMMENDED_SETTINGS)
+        self.write_all(&RECOMMENDED_SETTINGS)?;
+        self.allow_weak_returns()
+    }
+
+    /// The bin floor lies beyond the rated 100 mm and reflects little, so the SNR (error 11)
+    /// and early convergence (error 6) checks abort before enough signal is collected.
+    fn allow_weak_returns(&mut self) -> Result<(), Error> {
+        let enables = self.read(SYSRANGE_RANGE_CHECK_ENABLES)?;
+        let enables = enables & !(SNR_CHECK_ENABLE | EARLY_CONVERGENCE_ENABLE);
+        self.write(SYSRANGE_RANGE_CHECK_ENABLES, enables)?;
+        self.write(SYSRANGE_MAX_CONVERGENCE_TIME, MAX_CONVERGENCE_TIME_MS)
     }
 
     pub fn measure_range_mm(&mut self) -> Result<u8, Error> {
@@ -112,7 +177,7 @@ impl<'a> Vl6180x<'a> {
         self.write(SYSTEM_INTERRUPT_CLEAR, CLEAR_ALL_INTERRUPTS)?;
         match error_code {
             0 => Ok(range),
-            code => Err(Error::Range(code)),
+            code => Err(Error::Range(RangeError::from_code(code))),
         }
     }
 

@@ -117,7 +117,7 @@ fn vl6180_error(error: Vl6180Error) -> SensorError {
     match error {
         Vl6180Error::I2c(_) => SensorError::TofBus,
         Vl6180Error::Timeout => SensorError::TofTimeout,
-        Vl6180Error::Range(code) => SensorError::TofRange(code),
+        Vl6180Error::Range(error) => SensorError::TofRange(error),
     }
 }
 
