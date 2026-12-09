@@ -41,9 +41,13 @@ pub struct Measurement<'a> {
     pub errors: Vec<SensorError, 2>,
 }
 
-#[derive(Clone, Copy, Debug, defmt::Format)]
+#[derive(Debug, defmt::Format)]
 pub enum SendError {
-    NetworkDown,
+    /// Wi-Fi is not connected or DHCP has not given an address yet.
+    NoIpAddress,
+    /// DNS lookup, TCP connect or TLS handshake with the API failed.
+    Connect(reqwless::Error),
+    Request(reqwless::Error),
     Timeout,
     Serialize,
     HttpStatus(u16),
@@ -110,14 +114,14 @@ impl ApiClient {
         let mut request = client
             .request(Method::POST, &url)
             .await
-            .map_err(|_| SendError::NetworkDown)?
+            .map_err(SendError::Connect)?
             .content_type(ContentType::ApplicationJson)
             .headers(&headers)
             .body(body);
         let response = request
             .send(&mut self.rx_buffer)
             .await
-            .map_err(|_| SendError::NetworkDown)?;
+            .map_err(SendError::Request)?;
         Ok(response.status.0)
     }
 }
@@ -125,7 +129,7 @@ impl ApiClient {
 impl MeasurementSink for ApiClient {
     async fn send(&mut self, measurement: &Measurement<'_>) -> Result<(), SendError> {
         if !self.stack.is_config_up() {
-            return Err(SendError::NetworkDown);
+            return Err(SendError::NoIpAddress);
         }
         let mut body = [0u8; BODY_SIZE];
         let length =
@@ -192,12 +196,16 @@ fn take_value<T>(
 pub async fn log_measurements(mut sink: impl MeasurementSink) -> ! {
     let mut wifi_rssi_dbm = 0;
     let mut fill_levels = FILL_LEVEL.anon_receiver();
+    let mut weights = WEIGHT.anon_receiver();
     let mut ticker = Ticker::every(LOG_INTERVAL);
     loop {
         ticker.next().await;
         wifi_rssi_dbm = WIFI_RSSI.try_take().unwrap_or(wifi_rssi_dbm);
-        let measurement =
-            collect_measurement(WEIGHT.try_take(), fill_levels.try_changed(), wifi_rssi_dbm);
+        let measurement = collect_measurement(
+            weights.try_changed(),
+            fill_levels.try_changed(),
+            wifi_rssi_dbm,
+        );
         match sink.send(&measurement).await {
             Ok(()) => info!("measurement sent"),
             Err(error) => warn!("sending measurement failed: {}", error),

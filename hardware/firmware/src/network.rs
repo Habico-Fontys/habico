@@ -1,6 +1,7 @@
 use defmt::{info, warn};
+use embassy_futures::join::join;
 use embassy_futures::select::{Either, select};
-use embassy_net::Runner;
+use embassy_net::{Runner, Stack};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::signal::Signal;
 use embassy_time::{Duration, Timer};
@@ -26,6 +27,7 @@ pub async fn wifi_task(mut controller: WifiController<'static>) -> ! {
     }
 
     loop {
+        info!("Wi-Fi connecting to {}", WIFI_SSID);
         match controller.connect_async().await {
             Ok(_) => {
                 info!("Wi-Fi connected");
@@ -47,16 +49,31 @@ async fn publish_rssi_until_disconnect(controller: &WifiController<'static>) {
         .await
         {
             Either::First(_) => return,
-            Either::Second(()) => {
-                if let Ok(rssi) = controller.rssi() {
-                    WIFI_RSSI.signal(rssi.clamp(i8::MIN.into(), i8::MAX.into()) as i8);
+            Either::Second(()) => match controller.rssi() {
+                Ok(rssi) => {
+                    let rssi = rssi.clamp(i8::MIN.into(), i8::MAX.into()) as i8;
+                    info!("Wi-Fi RSSI: {} dBm", rssi);
+                    WIFI_RSSI.signal(rssi);
                 }
-            }
+                Err(error) => warn!("reading Wi-Fi RSSI failed: {}", error),
+            },
         }
     }
 }
 
 #[embassy_executor::task]
-pub async fn net_task(mut runner: Runner<'static, Interface<'static>>) -> ! {
-    runner.run().await
+pub async fn net_task(mut runner: Runner<'static, Interface<'static>>, stack: Stack<'static>) -> ! {
+    join(runner.run(), log_ip_config(stack)).await.0
+}
+
+async fn log_ip_config(stack: Stack<'static>) -> ! {
+    loop {
+        stack.wait_config_up().await;
+        match stack.config_v4() {
+            Some(config) => info!("IP address: {}", config.address),
+            None => info!("network up without IPv4 config"),
+        }
+        stack.wait_config_down().await;
+        warn!("IP config lost");
+    }
 }

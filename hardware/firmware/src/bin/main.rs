@@ -20,7 +20,7 @@ use esp_hal::ledc::{LSGlobalClkSource, Ledc, LowSpeed};
 use esp_hal::rng::Rng;
 use esp_hal::time::Rate;
 use esp_hal::timer::timg::TimerGroup;
-use firmware::config::{API_URL, BIN_DEPTH_MM, COUNTS_PER_GRAM, DEVICE_TOKEN};
+use firmware::config::{API_URL, BIN_DEPTH_MM, COUNTS_PER_GRAM, DEVICE_TOKEN, FIRMWARE_VERSION};
 use firmware::fill_level::{FILL_LEVEL, Vl6180FillLevelSensor, vl6180_fill_level_task};
 use firmware::logging::{ApiClient, TLS_READ_BUFFER_SIZE, TLS_WRITE_BUFFER_SIZE, logging_task};
 use firmware::network::{net_task, wifi_task};
@@ -53,6 +53,7 @@ static TLS_WRITE_BUFFER: ConstStaticCell<[u8; TLS_WRITE_BUFFER_SIZE]> =
 #[esp_rtos::main]
 async fn main(spawner: Spawner) -> ! {
     rtt_target::rtt_init_defmt!();
+    defmt::info!("firmware {} starting", FIRMWARE_VERSION);
 
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
@@ -144,7 +145,7 @@ async fn main(spawner: Spawner) -> ! {
     );
 
     spawner.spawn(wifi_task(wifi_controller).expect("wifi_task already spawned"));
-    spawner.spawn(net_task(runner).expect("net_task already spawned"));
+    spawner.spawn(net_task(runner, stack).expect("net_task already spawned"));
     spawner.spawn(scale_task(scale).expect("scale_task already spawned"));
     spawner.spawn(
         vl6180_fill_level_task(fill_level_sensor).expect("vl6180_fill_level_task already spawned"),
@@ -157,6 +158,7 @@ async fn main(spawner: Spawner) -> ! {
         status_light_task(status_light, fill_levels).expect("status_light_task already spawned"),
     );
 
+    defmt::info!("all tasks spawned");
     loop {
         embassy_time::Timer::after_secs(3600).await;
     }
