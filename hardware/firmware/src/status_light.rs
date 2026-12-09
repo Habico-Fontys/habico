@@ -81,7 +81,7 @@ pub async fn show_fill_level(mut light: impl StatusLight, mut fill_levels: FillL
                 if fill.lid_open {
                     continue;
                 }
-                fill_level_color(fill.tof_percent)
+                fill_level_color(fill.percent)
             }
             Err(_) if last_reading.elapsed() < OFF_AFTER_FAILING => continue,
             Err(_) => Rgb::OFF,

@@ -15,7 +15,6 @@ const READY_POLL: Duration = Duration::from_millis(5);
 const TARE_SAMPLES: u32 = 20;
 const MEASURE_SAMPLES: u32 = 5;
 
-/// Logging and the fill level both read it through anonymous receivers.
 pub static WEIGHT: Watch<CriticalSectionRawMutex, Result<f32, SensorError>, 0> = Watch::new();
 
 #[allow(
