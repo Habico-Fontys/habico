@@ -30,6 +30,8 @@ pub static FILL_LEVEL: Watch<CriticalSectionRawMutex, FillLevelReading, FILL_LEV
 #[derive(Clone, Copy, Debug, defmt::Format)]
 pub struct FillLevel {
     pub percent: u8,
+    /// Median of the valid zones, `u16::MAX` without any.
+    pub distance_mm: u16,
     pub lid_open: bool,
     pub distances: DistanceMatrix,
 }
@@ -138,6 +140,7 @@ pub fn fill_level(distances: DistanceMatrix, bin_depth_mm: u16) -> FillLevel {
     let median = valid.get(count / 2).copied().unwrap_or(u16::MAX);
     FillLevel {
         percent: fill_percent(median, bin_depth_mm),
+        distance_mm: median,
         lid_open: count < MIN_VALID_ZONES || median > bin_depth_mm + LID_OPEN_MARGIN_MM,
         distances,
     }
@@ -170,8 +173,12 @@ pub async fn measure_fill_level(mut sensor: impl FillLevelSensor) -> ! {
     let mut ticker = Ticker::every(MEASURE_INTERVAL);
     loop {
         let reading = sensor.read().await;
-        if let Err(error) = reading {
-            warn!("fill level reading failed: {}", error);
+        match reading {
+            Ok(fill) => info!(
+                "fill level: {}% at {} mm, lid open: {}",
+                fill.percent, fill.distance_mm, fill.lid_open
+            ),
+            Err(error) => warn!("fill level reading failed: {}", error),
         }
         fill_levels.send(reading);
         ticker.next().await;

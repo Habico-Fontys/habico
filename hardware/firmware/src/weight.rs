@@ -77,6 +77,7 @@ impl WeightSensor for Scale<'_> {
 }
 
 pub async fn measure_weight(mut sensor: impl WeightSensor) -> ! {
+    info!("scale warming up");
     Timer::after(WARM_UP).await;
     while let Err(error) = sensor.tare(TARE_SAMPLES).await {
         warn!("tare failed: {}", error);
@@ -87,7 +88,12 @@ pub async fn measure_weight(mut sensor: impl WeightSensor) -> ! {
 
     let mut ticker = Ticker::every(MEASURE_INTERVAL);
     loop {
-        WEIGHT.signal(sensor.weight_grams().await);
+        let reading = sensor.weight_grams().await;
+        match reading {
+            Ok(grams) => info!("weight: {} g", grams),
+            Err(error) => warn!("weight reading failed: {}", error),
+        }
+        WEIGHT.signal(reading);
         ticker.next().await;
     }
 }
