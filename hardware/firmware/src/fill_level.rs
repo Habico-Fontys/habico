@@ -30,7 +30,10 @@ pub static FILL_LEVEL: Watch<CriticalSectionRawMutex, FillLevelReading, FILL_LEV
 
 #[derive(Clone, Copy, Debug, defmt::Format)]
 pub struct FillLevel {
+    /// The higher of the ToF and weight fill levels, sent to the webapp.
     pub percent: u8,
+    /// The fill level the ToF sensor sees, shown by the status light.
+    pub tof_percent: u8,
     /// Median of the valid zones, `u16::MAX` without any.
     pub distance_mm: u16,
     pub lid_open: bool,
@@ -139,8 +142,10 @@ pub fn fill_level(distances: DistanceMatrix, bin_depth_mm: u16) -> FillLevel {
     let valid = &mut valid[..count];
     valid.sort_unstable();
     let median = valid.get(count / 2).copied().unwrap_or(u16::MAX);
+    let percent = fill_percent(median, bin_depth_mm);
     FillLevel {
-        percent: fill_percent(median, bin_depth_mm),
+        percent,
+        tof_percent: percent,
         distance_mm: median,
         lid_open: count < MIN_VALID_ZONES || median > bin_depth_mm + LID_OPEN_MARGIN_MM,
         distances,
